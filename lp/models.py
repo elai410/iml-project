@@ -1,0 +1,369 @@
+"""Models: STD, LOOP, the two-stage compiler/executor arms, and ORACLE.
+
+Two attention families, chosen with `family`:
+  softmax    scaled dot-product attention with a T5-style relative position bias and a
+             learned linear distance penalty per head.
+  geometric  nearest-match attention after the Neural Data Router (Csordas et al., 2022):
+             each key j gets a match probability p_ij, and the weight on j is p_ij times
+             the probability that no closer key matched. Ties at equal distance go left
+             first. The block adds a copy gate whose bias starts at -3.
+
+Two-stage arms (VIS, ANCHOR, BLIND) share one architecture and differ only in what the
+compiler reads at operand positions: the true digits (VIS), random digits that have
+nothing to do with the executed ones (ANCHOR), or a MASK token (BLIND).
+
+The compiler emits a program: Hp attention maps over the positions. With
+program="static" it emits one set of maps after its last step and the executor reuses
+them at every step. With program="per_step" it emits a new set at each step (the
+November design). The executor has no attention of its own: values move between
+positions only along the program's maps.
+
+exec_codes="none" gives the executor nothing from the compiler but the maps; the
+executor reads the true tokens itself. exec_codes="compiler" also feeds the compiler's
+state vectors into the executor's MLP (the November design). In VIS that second channel
+can carry operand values, so the compiler could compute answers itself.
+"""
+from __future__ import annotations
+
+import math
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from .data import DIGIT0, MASK
+
+
+# ---------------------------------------------------------------- positions
+
+def t5_bucket(rel: torch.Tensor, num_buckets: int = 32, max_distance: int = 64) -> torch.Tensor:
+    """Bidirectional T5 bucket of the offset rel = j - i."""
+    nb = num_buckets // 2
+    ret = (rel > 0).long() * nb
+    n = rel.abs()
+    max_exact = nb // 2
+    large = max_exact + (torch.log(n.float().clamp(min=1) / max_exact)
+                         / math.log(max_distance / max_exact) * (nb - max_exact)).long()
+    large = large.clamp(max=nb - 1)
+    return ret + torch.where(n < max_exact, n, large)
+
+
+class RelPos(nn.Module):
+    def __init__(self, H: int, num_buckets: int = 32, max_distance: int = 64, slope: bool = True):
+        super().__init__()
+        self.num_buckets, self.max_distance = num_buckets, max_distance
+        self.bias = nn.Embedding(num_buckets, H)
+        nn.init.zeros_(self.bias.weight)
+        self.slope_raw = nn.Parameter(torch.full((H,), -3.0)) if slope else None
+
+    def forward(self, L: int, device) -> torch.Tensor:
+        pos = torch.arange(L, device=device)
+        rel = pos[None, :] - pos[:, None]  # [i, j] = j - i
+        b = self.bias(t5_bucket(rel, self.num_buckets, self.max_distance)).permute(2, 0, 1)
+        if self.slope_raw is not None:
+            b = b - F.softplus(self.slope_raw)[:, None, None] * rel.abs().float()
+        return b  # [H, L, L]
+
+
+# ---------------------------------------------------------------- attention
+
+def geometric_weights(P: torch.Tensor) -> torch.Tensor:
+    """A[..., i, j] = P[i, j] * prod over keys k closer to i than j of (1 - P[i, k]).
+
+    Order of keys for query i: offsets -1, +1, -2, +2, ... (left first on ties).
+    P must already be zero on the diagonal and on padded keys.
+    """
+    L = P.shape[-1]
+    device = P.device
+    m = torch.arange(2 * (L - 1), device=device)
+    r = torch.where(m % 2 == 0, -(m // 2 + 1), m // 2 + 1)          # [M]
+    idx = torch.arange(L, device=device)[:, None] + r[None, :]       # [L, M]
+    valid = (idx >= 0) & (idx < L)
+    idx_c = idx.clamp(0, L - 1)
+    shape = P.shape[:-2] + (L, 2 * (L - 1))
+    Prel = torch.gather(P, -1, idx_c.expand(shape)) * valid
+    logq = torch.log1p(-Prel.clamp(max=1 - 1e-6))
+    excl = torch.cumsum(logq, dim=-1) - logq
+    Arel = Prel * torch.exp(excl) * valid
+    A = torch.zeros_like(P)
+    return A.scatter_add(-1, idx_c.expand(shape), Arel)
+
+
+class SoftmaxAttention(nn.Module):
+    def __init__(self, D: int, H: int):
+        super().__init__()
+        self.H, self.dh = H, D // H
+        self.qkv = nn.Linear(D, 3 * D)
+        self.o = nn.Linear(D, D)
+        self.rel = RelPos(H)
+
+    def forward(self, x, key_mask, return_attn=False):
+        B, L, D = x.shape
+        q, k, v = self.qkv(x).view(B, L, 3, self.H, self.dh).permute(2, 0, 3, 1, 4)
+        logits = q @ k.transpose(-1, -2) / math.sqrt(self.dh) + self.rel(L, x.device)[None]
+        logits = logits.masked_fill(~key_mask[:, None, None, :], float("-inf"))
+        A = logits.softmax(-1)
+        out = (A @ v).transpose(1, 2).reshape(B, L, D)
+        return self.o(out), (A if return_attn else None)
+
+
+class GeometricAttention(nn.Module):
+    def __init__(self, D: int, H: int):
+        super().__init__()
+        self.H, self.dh = H, D // H
+        self.qkv = nn.Linear(D, 3 * D)
+        self.o = nn.Linear(D, D)
+        self.dir = nn.Linear(D, 2 * H)  # query-dependent bias for keys on the left and right
+
+    def probs(self, q, k, x, key_mask):
+        B, H, L, _ = q.shape
+        z = q @ k.transpose(-1, -2) / math.sqrt(self.dh)
+        d = self.dir(x).view(B, L, 2, H).permute(0, 3, 1, 2)          # [B, H, L, 2]
+        pos = torch.arange(L, device=x.device)
+        left = (pos[None, :] < pos[:, None])                          # [i, j]: j left of i
+        z = z + torch.where(left[None, None], d[..., 0:1], d[..., 1:2])
+        P = torch.sigmoid(z)
+        eye = torch.eye(L, device=x.device, dtype=torch.bool)
+        return P * key_mask[:, None, None, :] * (~eye)
+
+    def forward(self, x, key_mask, return_attn=False):
+        B, L, D = x.shape
+        q, k, v = self.qkv(x).view(B, L, 3, self.H, self.dh).permute(2, 0, 3, 1, 4)
+        A = geometric_weights(self.probs(q, k, x, key_mask))
+        out = (A @ v).transpose(1, 2).reshape(B, L, D)
+        return self.o(out), (A if return_attn else None)
+
+
+def mlp(din: int, dhid: int, dout: int) -> nn.Sequential:
+    return nn.Sequential(nn.Linear(din, dhid), nn.GELU(), nn.Linear(dhid, dout))
+
+
+class Block(nn.Module):
+    """Pre-norm block. The geometric family adds the NDR copy gate."""
+
+    def __init__(self, D: int, H: int, family: str = "softmax", ff: int = 4):
+        super().__init__()
+        self.family = family
+        self.ln1, self.ln2 = nn.LayerNorm(D), nn.LayerNorm(D)
+        self.attn = SoftmaxAttention(D, H) if family == "softmax" else GeometricAttention(D, H)
+        self.ff = mlp(D, ff * D, D)
+        if family == "geometric":
+            self.gate = nn.Linear(D, D)
+            nn.init.constant_(self.gate.bias, -3.0)
+
+    def forward(self, x, key_mask, return_attn=False):
+        a, A = self.attn(self.ln1(x), key_mask, return_attn)
+        if self.family == "geometric":
+            h = self.ln2(x + a)
+            g = torch.sigmoid(self.gate(h))
+            return g * self.ff(h) + (1 - g) * x, A
+        h = x + a
+        return h + self.ff(self.ln2(h)), A
+
+
+# ---------------------------------------------------------------- looped encoder
+
+class LoopedEncoder(nn.Module):
+    """One shared block applied for a per-example number of steps.
+
+    The token embedding is added again at every step and the state is normalized first
+    (Bansal et al., 2022). An example stops changing once its own step count is reached.
+    """
+
+    def __init__(self, vocab: int, D: int, H: int, family: str):
+        super().__init__()
+        self.emb = nn.Embedding(vocab, D)
+        self.block = Block(D, H, family)
+        self.ln_state = nn.LayerNorm(D)
+
+    def forward(self, tokens, key_mask, steps, keep_states=False, return_attn=False):
+        e = self.emb(tokens)
+        h = e
+        T = int(steps.max())
+        states, attns = [], []
+        for t in range(1, T + 1):
+            h_new, A = self.block(self.ln_state(h) + e, key_mask, return_attn)
+            active = (t <= steps)[:, None, None]
+            h = torch.where(active, h_new, h)
+            if keep_states:
+                states.append(h)
+            if return_attn:
+                attns.append(A)
+        return h, states, attns
+
+
+class PointerHeads(nn.Module):
+    """Turns compiler states into Hp attention maps (the program)."""
+
+    def __init__(self, D: int, Hp: int, family: str, dk: int = 32):
+        super().__init__()
+        self.Hp, self.dk, self.family = Hp, dk, family
+        self.ln = nn.LayerNorm(D)
+        self.q = nn.Linear(D, Hp * dk)
+        self.k = nn.Linear(D, Hp * dk)
+        if family == "softmax":
+            self.rel = RelPos(Hp)
+        else:
+            self.dir = nn.Linear(D, 2 * Hp)
+
+    def forward(self, c, key_mask):
+        B, L, _ = c.shape
+        x = self.ln(c)
+        q = self.q(x).view(B, L, self.Hp, self.dk).transpose(1, 2)
+        k = self.k(x).view(B, L, self.Hp, self.dk).transpose(1, 2)
+        z = q @ k.transpose(-1, -2) / math.sqrt(self.dk)
+        if self.family == "softmax":
+            z = z + self.rel(L, c.device)[None]
+            z = z.masked_fill(~key_mask[:, None, None, :], float("-inf"))
+            return z.softmax(-1)
+        d = self.dir(x).view(B, L, 2, self.Hp).permute(0, 3, 1, 2)
+        pos = torch.arange(L, device=c.device)
+        left = (pos[None, :] < pos[:, None])
+        z = z + torch.where(left[None, None], d[..., 0:1], d[..., 1:2])
+        eye = torch.eye(L, device=c.device, dtype=torch.bool)
+        P = torch.sigmoid(z) * key_mask[:, None, None, :] * (~eye)
+        return geometric_weights(P)
+
+
+class Executor(nn.Module):
+    """Attention-free executor: v_t = u + MLP(u), u = v~ + sum_h A_h v~ W_h, where
+    v~ is the normalized state with the token embedding added again."""
+
+    def __init__(self, vocab: int, D: int, Hp: int, codes: bool, ff: int = 4):
+        super().__init__()
+        self.Hp, self.D, self.codes = Hp, D, codes
+        self.emb = nn.Embedding(vocab, D)
+        self.ln_state, self.ln_u = nn.LayerNorm(D), nn.LayerNorm(D)
+        self.W = nn.Linear(D, Hp * D, bias=False)
+        self.ln_c = nn.LayerNorm(D) if codes else None
+        self.mlp = mlp(2 * D if codes else D, ff * D, D)
+
+    def forward(self, tokens, steps, maps_fn, codes_fn=None):
+        e = self.emb(tokens)
+        v = e
+        B, L, D = e.shape
+        for t in range(1, int(steps.max()) + 1):
+            A = maps_fn(t)                                        # [B, Hp, L, L]
+            vt = self.ln_state(v) + e
+            proj = self.W(vt).view(B, L, self.Hp, D)
+            u = vt + torch.einsum("bhij,bjhd->bid", A, proj)
+            inp = self.ln_u(u)
+            if self.codes:
+                inp = torch.cat([inp, self.ln_c(codes_fn(t))], dim=-1)
+            v_new = u + self.mlp(inp)
+            active = (t <= steps)[:, None, None]
+            v = torch.where(active, v_new, v)
+        return v
+
+
+class Readout(nn.Module):
+    def __init__(self, D: int, p: int):
+        super().__init__()
+        self.ln = nn.LayerNorm(D)
+        self.ans = nn.Linear(D, p)
+        self.aux = nn.Linear(D, p)
+
+    def forward(self, h):
+        x = self.ln(h)
+        return self.ans(x[:, 0]), self.aux(x)
+
+
+# ---------------------------------------------------------------- full models
+
+def compiler_tokens(batch, arm: str):
+    return {"vis": batch["tok_exec"], "anchor": batch["tok_anchor"], "blind": batch["tok_blind"]}[arm]
+
+
+class TwoStage(nn.Module):
+    def __init__(self, arm: str, vocab: int, p: int, D: int = 64, H: int = 4, Hp: int = 2,
+                 family: str = "softmax", program: str = "static", exec_codes: str = "none"):
+        super().__init__()
+        assert arm in ("vis", "anchor", "blind", "oracle")
+        self.arm, self.program, self.exec_codes = arm, program, exec_codes
+        self.Hp = Hp
+        if arm == "oracle":
+            assert Hp == 2 and exec_codes == "none"
+        else:
+            self.compiler = LoopedEncoder(vocab, D, H, family)
+            self.pointers = PointerHeads(D, Hp, family)
+        self.executor = Executor(vocab, D, Hp, codes=(exec_codes == "compiler"))
+        self.readout = Readout(D, p)
+
+    def oracle_maps(self, batch):
+        L = batch["tok_exec"].shape[1]
+        A1 = F.one_hot(batch["ptr_left"], L).float()
+        A2 = F.one_hot(batch["ptr_right"], L).float()
+        return torch.stack([A1, A2], dim=1)
+
+    def compile(self, batch, steps, comp_tokens=None):
+        """Returns (maps_fn, codes_fn, maps_for_inspection)."""
+        if self.arm == "oracle":
+            A = self.oracle_maps(batch)
+            return (lambda t: A), None, A
+        toks = compiler_tokens(batch, self.arm) if comp_tokens is None else comp_tokens
+        mask = batch["pad_mask"]
+        if self.program == "static":
+            c, _, _ = self.compiler(toks, mask, steps)
+            A = self.pointers(c, mask)
+            return (lambda t: A), (lambda t: c), A
+        c_last, states, _ = self.compiler(toks, mask, steps, keep_states=True)
+        maps = [self.pointers(s, mask) for s in states]
+        return (lambda t: maps[t - 1]), (lambda t: states[t - 1]), maps
+
+    def forward(self, batch, steps, comp_tokens=None):
+        maps_fn, codes_fn, maps = self.compile(batch, steps, comp_tokens)
+        v = self.executor(batch["tok_exec"], steps, maps_fn, codes_fn if self.exec_codes == "compiler" else None)
+        ans, aux = self.readout(v)
+        return {"ans": ans, "aux": aux, "maps": maps}
+
+
+class LoopModel(nn.Module):
+    """LOOP (softmax) or the NDR-style looped baseline (geometric) over the full expression."""
+
+    def __init__(self, vocab: int, p: int, D: int = 64, H: int = 4, family: str = "softmax",
+                 step_mult: int = 2):
+        super().__init__()
+        self.encoder = LoopedEncoder(vocab, D, H, family)
+        self.readout = Readout(D, p)
+        self.step_mult = step_mult
+
+    def forward(self, batch, steps, return_attn=False, tokens=None):
+        toks = batch["tok_exec"] if tokens is None else tokens
+        h, _, attns = self.encoder(toks, batch["pad_mask"], self.step_mult * steps, return_attn=return_attn)
+        ans, aux = self.readout(h)
+        return {"ans": ans, "aux": aux, "attn": attns}
+
+
+class StdModel(nn.Module):
+    """A standard Transformer encoder with untied layers and a fixed depth."""
+
+    def __init__(self, vocab: int, p: int, D: int = 64, H: int = 4, layers: int = 12, family: str = "softmax"):
+        super().__init__()
+        self.emb = nn.Embedding(vocab, D)
+        self.blocks = nn.ModuleList([Block(D, H, family) for _ in range(layers)])
+        self.readout = Readout(D, p)
+
+    def forward(self, batch, steps=None, return_attn=False, tokens=None):
+        toks = batch["tok_exec"] if tokens is None else tokens
+        h = self.emb(toks)
+        attns = []
+        for blk in self.blocks:
+            h, A = blk(h, batch["pad_mask"], return_attn)
+            attns.append(A)
+        ans, aux = self.readout(h)
+        return {"ans": ans, "aux": aux, "attn": attns if return_attn else []}
+
+
+def build_model(arm: str, p: int, D: int, H: int, family: str, program: str = "static",
+                exec_codes: str = "none", Hp: int = 2, std_layers: int = 12, loop_mult: int = 2):
+    from .data import vocab_size
+    V = vocab_size(p)
+    if arm == "loop":
+        return LoopModel(V, p, D, H, family, loop_mult)
+    if arm == "std":
+        return StdModel(V, p, D, H, std_layers, family)
+    return TwoStage(arm, V, p, D, H, Hp, family, program, exec_codes)
+
+
+def n_params(model: nn.Module) -> int:
+    return sum(p.numel() for p in model.parameters() if p.requires_grad)
