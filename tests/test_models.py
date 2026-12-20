@@ -186,3 +186,194 @@ def test_randomized_positions_run_and_keep_padding_masked():
     b["pos"] = torch.rand(B_, 128).topk(L_, dim=-1).indices.sort(-1).values
     out = m(b, b["depth"] + 2)
     assert out["ans"].shape == (B_, P) and torch.isfinite(out["ans"]).all()
+
+
+# ---------------------------------------------------------------- exploratory variants (20 December)
+
+from lp.models import StructPointer, harden, N_TYPES  # noqa: E402
+
+
+def canonical_sop(attn="geometric", mask="none"):
+    """Structure-only pointers with a hand-set table: head 0 takes the nearest operand at the
+    same level or operator one level deeper on the left, head 1 the same on the right, and
+    CLS takes the operator one level deeper on its right (the root)."""
+    sp = StructPointer(2, attn=attn, mask=mask)
+    K = sp.sbias.K
+    with torch.no_grad():
+        t = sp.sbias.table
+        t.fill_(-20.0)
+        for h, direction in ((0, 0), (1, 2)):
+            t[h, 4, direction, K + 1, 4] = 20.0   # operator query -> operator one level deeper
+            t[h, 4, direction, K + 0, 5] = 20.0   # operator query -> operand at its own level
+            t[h, 1, 2, K + 1, 4] = 20.0           # CLS -> the root
+        if attn == "softmax":
+            sp.slope_raw.fill_(2.0)
+            sp.slope_raw[:, 1] = -20.0                # CLS has one candidate: no distance penalty
+    return sp
+
+
+def deep_batch(seed=0, depths=(1, 2, 3, 4, 6, 8, 12, 16)):
+    rng = random.Random(seed)
+    exs = []
+    for d in depths:
+        for _ in range(3):
+            lo, hi = D.n_range(d, d, 48)
+            t = D.sample_random_shape(rng, d, rng.randint(lo, hi))
+            D.assign_uniform(rng, t, P)
+            exs.append(D.make_example(t, P, "infix"))
+    return D.collate(exs, P)
+
+
+@pytest.mark.parametrize("attn,depths", [
+    ("geometric", (1, 2, 3, 4, 6, 8, 12, 16)),   # nearest match: no distance enters, any depth
+    ("softmax", (1, 2, 3, 4)),                    # a distance penalty: holds only while children are near
+])
+def test_structure_only_pointers_can_express_the_true_parse(attn, depths):
+    b = deep_batch(depths=depths)
+    sp = canonical_sop(attn)
+    A = sp(Structure("rel", "given")(b["tok_exec"]), b["pad_mask"])
+    rows = (b["aux_target"] >= 0)
+    rows[:, 0] = True
+    for h, ptr in ((0, b["ptr_left"]), (1, b["ptr_right"])):
+        arg = A[:, h].argmax(-1)
+        assert torch.equal(arg[rows], ptr[rows])
+        assert torch.all(A[:, h][rows].max(-1).values > 0.99)
+
+
+def test_sop_model_with_canonical_table_matches_oracle_routing():
+    torch.manual_seed(0)
+    m = build_model("sop", P, 32, 4, "softmax", struct="rel").eval()
+    m.pointers = canonical_sop()
+    b = deep_batch(1)
+    A = m.compile(b, D.depth_from_tokens and (b["depth"] + 2))[2]
+    O = TwoStage("oracle", D.vocab_size(P), P, 32).oracle_maps(b)
+    rows = (b["aux_target"] >= 0)
+    rows[:, 0] = True
+    assert torch.allclose(A.permute(0, 2, 1, 3)[rows], O.permute(0, 2, 1, 3)[rows], atol=1e-3)
+
+
+@pytest.mark.parametrize("arm,kw", [
+    ("sop", {"sop_attn": "geometric"}),
+    ("sop", {"sop_attn": "softmax", "coord": "learned"}),
+    ("sop", {"sop_attn": "geometric", "sop_rows": "ops"}),
+    ("sop", {"sop_attn": "geometric", "sop_st": True}),
+    ("sop", {"sop_attn": "geometric", "sop_st": True, "sop_init": -1.0}),
+    ("sop", {"sop_attn": "geometric", "sop_st": True, "sop_init": -1.0, "sop_st_mode": "argmax"}),
+    ("sop", {"sop_attn": "geometric", "sop_st": True, "sop_init": -1.0, "sop_st_mode": "argmax", "sop_mask": "deeper"}),
+    ("loop", {"family": "geometric", "struct": "rel", "qtype": True, "content": False}),
+    ("loop", {"family": "softmax", "struct": "rel", "qtype": True, "content": False}),
+    ("vis", {"struct": "rel", "comp_steps": 2}),
+    ("vis", {"struct": "rel", "ptr_family": "geometric"}),
+])
+def test_new_variants_run_train_and_ignore_padding(arm, kw):
+    torch.manual_seed(0)
+    family = kw.pop("family", "softmax")
+    m = build_model(arm, P, 32, 4, family, struct=kw.pop("struct", "rel"), **kw)
+    b = D.collate(examples([1, 2, 3, 4]), P)
+    steps = b["depth"] + 2
+    out = m(b, steps)
+    loss = out["ans"].logsumexp(-1).mean() + out["aux"].logsumexp(-1).mean()
+    loss.backward()
+    assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in m.parameters())
+    m.eval()
+    ex = examples([3])
+    alone = m(D.collate(ex, P), D.collate(ex, P)["depth"] + 2)["ans"]
+    padded = D.collate(ex + examples([4], seed=5), P)
+    with_pad = m(padded, padded["depth"] + 2)["ans"][:1]
+    assert torch.allclose(alone, with_pad, atol=1e-5)
+
+
+def test_compiler_step_cap_and_hard_maps():
+    torch.manual_seed(0)
+    m = build_model("anchor", P, 32, 4, "softmax", struct="rel").eval()
+    b = D.collate(examples([2, 4]), P)
+    steps = b["depth"] + 2
+    A_full = m.compile(b, steps)[2]
+    m.comp_steps = 1
+    A_cap = m.compile(b, steps)[2]
+    m.comp_steps = 0
+    assert not torch.allclose(A_full, A_cap)
+    m.hard_maps = True
+    H = m.compile(b, steps)[2]
+    assert torch.all((H == 0) | (H == 1))
+    assert torch.equal(H.argmax(-1), A_full.argmax(-1))
+    assert torch.equal(harden(torch.zeros(1, 1, 3, 3)), torch.zeros(1, 1, 3, 3))
+
+
+def test_one_parent_penalty_is_zero_for_the_true_parse():
+    from lp.train import one_parent_penalty
+    b = deep_batch(2)
+    O = TwoStage("oracle", D.vocab_size(P), P, 32).oracle_maps(b)
+    assert float(one_parent_penalty(O, b)) < 1e-9
+    U = torch.full_like(O, 1.0 / O.shape[-1])
+    assert float(one_parent_penalty(U, b)) > 0.1
+
+
+def test_softmax_distance_penalty_loses_far_children_that_nearest_match_keeps():
+    """With fixed table margins, a linear distance penalty eventually prefers a near
+    non-child to a far child; the nearest-match weights do not depend on distance."""
+    b = deep_batch(depths=(16,))
+    st = Structure("rel", "given")(b["tok_exec"])
+    rows = (b["aux_target"] >= 0)
+    hits = {}
+    for attn in ("geometric", "softmax"):
+        A = canonical_sop(attn)(st, b["pad_mask"])
+        hits[attn] = float((A[:, 0].argmax(-1)[rows] == b["ptr_left"][rows]).float().mean())
+    assert hits["geometric"] == 1.0
+    assert hits["softmax"] < 1.0
+
+
+def test_straight_through_program_is_discrete_and_canonical_table_stays_exact():
+    b = deep_batch(3)
+    st = Structure("rel", "given")(b["tok_exec"])
+    sp = canonical_sop()
+    sp.st = True
+    A = sp(st, b["pad_mask"])
+    assert torch.all((A.detach() == 0) | (A.detach() == 1) | ((A.detach() - 1).abs() < 1e-5) | (A.detach().abs() < 1e-5))
+    rows = (b["aux_target"] >= 0)
+    rows[:, 0] = True
+    assert torch.equal(A[:, 0].argmax(-1)[rows], b["ptr_left"][rows])
+    assert torch.equal(A[:, 1].argmax(-1)[rows], b["ptr_right"][rows])
+
+
+def test_deeper_mask_keeps_the_true_parse():
+    b = deep_batch(4)
+    sp = canonical_sop(mask="deeper")
+    A = sp(Structure("rel", "given")(b["tok_exec"]), b["pad_mask"])
+    rows = (b["aux_target"] >= 0)
+    rows[:, 0] = True
+    assert torch.equal(A[:, 0].argmax(-1)[rows], b["ptr_left"][rows])
+    assert torch.equal(A[:, 1].argmax(-1)[rows], b["ptr_right"][rows])
+
+
+def test_circuit_executor_with_true_parse_and_exact_tables_evaluates_any_depth():
+    from lp.models import CircuitExecutor
+    from lp.data import apply_op, ADD, SUB, MUL
+    b = deep_batch(5)
+    ex = CircuitExecutor(P)
+    with torch.no_grad():
+        ex.W.fill_(-30.0)
+        for k, op in enumerate((ADD, SUB, MUL)):
+            for x in range(P):
+                for y in range(P):
+                    ex.W[k, x, y, apply_op(op, x, y, P)] = 30.0
+    O = TwoStage("oracle", D.vocab_size(P), P, 32).oracle_maps(b)
+    q = ex(b["tok_exec"], b["depth"] + 2, lambda t: O)
+    assert torch.equal(q[:, 0].argmax(-1), b["answer"])
+    m = b["aux_target"] >= 0
+    assert torch.equal(q.argmax(-1)[m], b["aux_target"][m])
+
+
+def test_circuit_variants_train_and_ignore_padding():
+    for arm, kw in [("sop", {"sop_attn": "geometric"}), ("vis", {"struct": "rel"}), ("oracle", {})]:
+        torch.manual_seed(0)
+        m = build_model(arm, P, 32, 4, "softmax", executor="circuit", **({"struct": "rel"} | kw))
+        b = D.collate(examples([1, 2, 3, 4]), P)
+        out = m(b, b["depth"] + 2)
+        (out["ans"].logsumexp(-1).mean() - out["ans"][:, 0].mean()).backward()
+        assert m.executor.W.grad is not None and m.executor.W.grad.abs().sum() > 0
+        m.eval()
+        ex = examples([3])
+        alone = m(D.collate(ex, P), D.collate(ex, P)["depth"] + 2)["ans"]
+        padded = D.collate(ex + examples([4], seed=5), P)
+        assert torch.allclose(alone, m(padded, padded["depth"] + 2)["ans"][:1], atol=1e-5)

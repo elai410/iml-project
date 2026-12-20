@@ -33,7 +33,37 @@ from .models import build_model, n_params, TwoStage, LoopModel, StdModel
 
 def parse_args(argv=None):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("--arm", required=True, choices=["std", "loop", "vis", "anchor", "blind", "oracle"])
+    a.add_argument("--arm", required=True, choices=["std", "loop", "vis", "anchor", "blind", "oracle", "sop"])
+    a.add_argument("--sop_attn", default="geometric", choices=["geometric", "softmax"],
+                   help="SOP arm: nearest-match (geometric) or softmax structure-only pointer heads")
+    a.add_argument("--comp_steps", type=int, default=0, help="> 0: compiler runs min(T, comp_steps) steps")
+    a.add_argument("--init_from", default="",
+                   help="start from this model.pt (same architecture); exploratory fine-tuning")
+    a.add_argument("--sop_st", action="store_true",
+                   help="SOP arm (nearest match): discrete programs, trained straight-through")
+    a.add_argument("--sop_st_after", type=int, default=0,
+                   help="SOP arm: soft programs until this step, then discrete (straight-through) programs")
+    a.add_argument("--sop_st_mode", default="threshold", choices=["threshold", "argmax"],
+                   help="SOP discrete programs: nearest key with p >= 1/2, or the largest soft weight")
+    a.add_argument("--sop_mask", default="none", choices=["none", "deeper"],
+                   help="SOP arm: deeper = operator rows never match a key at a shallower nesting level")
+    a.add_argument("--executor", default="mlp", choices=["mlp", "circuit"],
+                   help="two-stage executor: the MLP executor, or a probabilistic circuit (value distributions, learned op tables)")
+    a.add_argument("--sop_l1", type=float, default=0.0,
+                   help="SOP arm: weight of an Occam penalty, the mean match probability over the whole table")
+    a.add_argument("--sop_init", type=float, default=0.0,
+                   help="SOP arm: starting value of every table entry (< 0: unreached relations stay non-matches)")
+    a.add_argument("--sop_rows", default="all", choices=["all", "ops"],
+                   help="SOP arm: every row may receive values (all), or only operators and CLS (ops)")
+    a.add_argument("--ptr_family", default=None, choices=[None, "softmax", "geometric"],
+                   help="two-stage pointer heads: softmax with a distance penalty, or nearest match (default: --family)")
+    a.add_argument("--qtype", action="store_true", help="LOOP: structural bias also indexed by the query's token type")
+    a.add_argument("--content", default="full", choices=["full", "none"],
+                   help="LOOP attention: content plus bias (full) or the structural bias alone (none)")
+    a.add_argument("--excl_w", type=float, default=0.0,
+                   help="weight of the one-parent penalty on two-stage programs (exploratory)")
+    a.add_argument("--dev", action="store_true",
+                   help="also evaluate exploratory dev splits (depth 8 and 12, their own seed), used to compare pilots")
     a.add_argument("--family", default="softmax", choices=["softmax", "geometric"])
     a.add_argument("--program", default="static", choices=["static", "per_step"])
     a.add_argument("--exec_codes", default="none", choices=["none", "compiler"])
@@ -92,13 +122,33 @@ def steps_for(batch, extra=None):
     return T if extra is None else T + extra
 
 
-def loss_fn(out, batch, aux_w):
+def one_parent_penalty(maps, batch):
+    """Exploratory tree prior: in the true parse every operator and operand except the root is
+    claimed by exactly one (operator, head) pair, and nothing else is claimed. Penalize the
+    squared gap between the mass operator rows send to each position and that count."""
+    from .models import token_types
+    A = maps if not isinstance(maps, list) else maps[-1]                  # [B, Hp, L, L]
+    ops = (batch["aux_target"] >= 0).float()                               # rows that are operators
+    claims = (A * ops[:, None, :, None]).sum(dim=(1, 2))                   # [B, L]
+    types = token_types(batch["tok_exec"])
+    L = types.shape[1]
+    root = batch["ptr_left"][:, 0]
+    not_root = torch.arange(L)[None, :] != root[:, None]
+    target = (((types == 4) | (types == 5)) & not_root).float()
+    m = batch["pad_mask"].float()
+    return (((claims - target) ** 2) * m).sum() / m.sum()
+
+
+def loss_fn(out, batch, aux_w, excl_w=0.0):
     l_ans = F.cross_entropy(out["ans"], batch["answer"])
+    loss, l_aux = l_ans, 0.0
     if aux_w > 0:
         p = out["aux"].shape[-1]
-        l_aux = F.cross_entropy(out["aux"].reshape(-1, p), batch["aux_target"].reshape(-1), ignore_index=-100)
-        return l_ans + aux_w * l_aux, l_ans.item(), l_aux.item()
-    return l_ans, l_ans.item(), 0.0
+        la = F.cross_entropy(out["aux"].reshape(-1, p), batch["aux_target"].reshape(-1), ignore_index=-100)
+        loss, l_aux = loss + aux_w * la, la.item()
+    if excl_w > 0 and out.get("maps") is not None:
+        loss = loss + excl_w * one_parent_penalty(out["maps"], batch)
+    return loss, l_ans.item(), l_aux
 
 
 def chunks_by_size(examples, batch_size, budget=128 * 64 * 64):
@@ -224,17 +274,60 @@ def validate(model, sets, args, step, t0, loss, l_ans, l_aux, recent, log_rows, 
     return best, best_state
 
 
+def dev_splits(scale: float = 1.0):
+    """Exploratory dev splits for comparing pilots without looking at the test sets. Built
+    from their own seed (data_seed + 7919), so they share no draw with any test split.
+    Always 100 templates x 4 operand sets (400 expressions), whatever --scale is."""
+    return [D.SplitSpec("dev_d8", (8,), 8, 24, "noabs", templates_per_depth=100),
+            D.SplitSpec("dev_d12", (12,), 12, 48, "noabs", templates_per_depth=100)]
+
+
 def build_eval_sets(args):
     specs = D.default_splits(args.scale)
     if args.splits != "all":
         keep = set(args.splits.split(","))
         specs = [s for s in specs if s.name in keep or s.name == "val"]
     sets = {s.name: D.build_split(s, args.p, args.fmt, args.data_seed) for s in specs}
+    if getattr(args, "dev", False):
+        for s in dev_splits(args.scale):
+            sets[s.name] = D.build_split(s, args.p, args.fmt, args.data_seed + 7919)
     exclude = set()
     for name in ("val", "A_in_range"):
         if name in sets:
             exclude |= D.heldout_templates(sets[name])
     return sets, frozenset(exclude)
+
+
+def model_from_args(args):
+    g = lambda k, d: getattr(args, k, d)
+    return build_model(args.arm, args.p, args.D, args.H, args.family, args.program, args.exec_codes,
+                       args.Hp, args.std_layers, args.loop_mult, args.struct, args.coord, args.fmt,
+                       g("sop_attn", "geometric"), g("comp_steps", 0), g("qtype", False),
+                       g("content", "full") != "none", g("ptr_family", None), g("sop_rows", "all"),
+                       g("sop_st", False) or bool(g("sop_st_after", 0)), g("sop_init", 0.0),
+                       g("sop_st_mode", "threshold"), g("sop_mask", "none"), g("executor", "mlp"))
+
+
+def final_eval(model, sets, args, out_dir, summary, mults, tag=""):
+    """Evaluate every split at T times each multiple; write per_item/per_node CSVs (with tag
+    before the extension) and fill summary["splits"]."""
+    with gzip.open(os.path.join(out_dir, f"per_item{tag}.csv.gz"), "wt", newline="") as fi, \
+            gzip.open(os.path.join(out_dir, f"per_node{tag}.csv.gz"), "wt", newline="") as fn:
+        wi, wn = csv.writer(fi), csv.writer(fn)
+        wi.writerow(["split", "mult", "idx", "group", "depth", "n_ops", "answer", "pred"])
+        wn.writerow(["split", "mult", "idx", "height", "level", "correct"])
+        for name, exs in sets.items():
+            for mult in mults:
+                items, nodes = evaluate_split(model, exs, args, mult=mult)
+                by_d, overall = accuracy_by_depth(items)
+                node_acc = sum(n[3] for n in nodes) / max(1, len(nodes))
+                summary["splits"][f"{name}@{mult}T"] = {"acc": round(overall, 4), "node_acc": round(node_acc, 4),
+                                                         "by_depth": {str(k): round(v, 4) for k, v in by_d.items()}}
+                for r in items:
+                    wi.writerow([name, mult, *r])
+                for r in nodes:
+                    wn.writerow([name, mult, *r])
+    return summary
 
 
 def main(argv=None):
@@ -247,8 +340,11 @@ def main(argv=None):
     sets, exclude = build_eval_sets(args)
     sampler = D.TrainSampler(args.p, args.fmt, tuple(int(x) for x in args.train_depths.split(",")),
                              args.train_nmax, "uniform", exclude, seed=args.seed + 1)
-    model = build_model(args.arm, args.p, args.D, args.H, args.family, args.program, args.exec_codes,
-                        args.Hp, args.std_layers, args.loop_mult, args.struct, args.coord, args.fmt)
+    model = model_from_args(args)
+    if getattr(args, "init_from", ""):
+        model.load_state_dict(torch.load(args.init_from, map_location="cpu", weights_only=True))
+    if getattr(args, "sop_st_after", 0):
+        model.pointers.st = False  # soft programs first; switched on at step sop_st_after
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.wd)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / args.warmup))
     gen = torch.Generator().manual_seed(args.seed + 2)
@@ -268,13 +364,19 @@ def main(argv=None):
         b = add_positions(D.collate(exs, args.p, args.anchor_mode, gen, args.fmt), args, gen)
         extra = torch.randint(0, args.jitter + 1, (len(exs),), generator=gen) if args.jitter else None
         out = model(b, steps_for(b, extra))
-        loss, l_ans, l_aux = loss_fn(out, b, args.aux_w)
+        loss, l_ans, l_aux = loss_fn(out, b, args.aux_w, args.excl_w)
+        if getattr(args, "sop_l1", 0.0) > 0 and hasattr(model, "pointers") and hasattr(model.pointers, "sbias"):
+            loss = loss + args.sop_l1 * torch.sigmoid(model.pointers.sbias.table).mean()
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
         sched.step()
         step += 1
+        if getattr(args, "sop_st_after", 0) and step == args.sop_st_after:
+            model.pointers.st = True
+            best = -1.0  # checkpoints are chosen among discrete programs only
+            print(json.dumps({"step": step, "switch": "discrete programs"}), flush=True)
         corr = (out["ans"].argmax(-1) == b["answer"])
         for d in b["depth"].unique().tolist():
             sel = b["depth"] == d
@@ -306,22 +408,7 @@ def main(argv=None):
     summary = {"steps": step, "train_seconds": round(train_sec, 1), "steps_per_sec": round(step / max(train_sec, 1e-9), 2),
                "n_params": n_params(model), "selected_val_score": best, "curriculum": stages, "splits": {}}
     mults = [int(m) for m in args.step_mults.split(",")]
-    with gzip.open(os.path.join(args.out, "per_item.csv.gz"), "wt", newline="") as fi, \
-            gzip.open(os.path.join(args.out, "per_node.csv.gz"), "wt", newline="") as fn:
-        wi, wn = csv.writer(fi), csv.writer(fn)
-        wi.writerow(["split", "mult", "idx", "group", "depth", "n_ops", "answer", "pred"])
-        wn.writerow(["split", "mult", "idx", "height", "level", "correct"])
-        for name, exs in sets.items():
-            for mult in mults:
-                items, nodes = evaluate_split(model, exs, args, mult=mult)
-                by_d, overall = accuracy_by_depth(items)
-                node_acc = sum(n[3] for n in nodes) / max(1, len(nodes))
-                summary["splits"][f"{name}@{mult}T"] = {"acc": round(overall, 4), "node_acc": round(node_acc, 4),
-                                                         "by_depth": {str(k): round(v, 4) for k, v in by_d.items()}}
-                for r in items:
-                    wi.writerow([name, mult, *r])
-                for r in nodes:
-                    wn.writerow([name, mult, *r])
+    final_eval(model, sets, args, args.out, summary, mults)
     diags = {}
     for name in ("A_in_range", "B_longer", "D_deeper_longer"):
         if name in sets:
