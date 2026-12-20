@@ -226,9 +226,8 @@ def draw_mechanism(by_height: pd.DataFrame, sweep: pd.DataFrame, arms=None, spli
     t_all = by_height[by_height.split == split]
     hmax = int(t_all.height.max()) if len(t_all) else 16
     ax.axvspan(0.5, 4.5, color="#EDEDED", zorder=0, lw=0)
-    ax.text(2.5, 45, "training\nheights", ha="center", va="center", fontsize=plt.rcParams["legend.fontsize"],
-            color="#6B6B6B")
-    ax.axhline(100 * CHANCE, color="#6B6B6B", lw=0.8, ls=":", zorder=1)
+    ax.text(2.5, 2, "trained", ha="center", va="bottom", fontsize=plt.rcParams["legend.fontsize"], color="#6B6B6B")
+    ax.axhline(100 * CHANCE, color="#6B6B6B", lw=0.8, ls=":", zorder=1, label="chance (1/7)")
     for arm in arms:
         t = t_all[t_all.arm == arm]
         if t.empty:
@@ -257,6 +256,8 @@ def draw_mechanism(by_height: pd.DataFrame, sweep: pd.DataFrame, arms=None, spli
             ax.plot(tot.index, 100 * tot.correct / tot.n, color=color, lw=1.6, ls=ls, marker=marker, ms=4, label=label)
         ax.axhline(100 * CHANCE, color="#6B6B6B", lw=0.8, ls=":")
         ms = sorted(e.m.unique())
+        ax.set_xscale("log", base=2)
+        ax.minorticks_off()
         ax.set_xticks(ms)
         ax.set_xticklabels([f"{m:g}T" for m in ms])
         ax.set_xlabel("Executor steps (T = depth + 2)")
@@ -267,7 +268,7 @@ def draw_mechanism(by_height: pd.DataFrame, sweep: pd.DataFrame, arms=None, spli
     for a in axes:
         for h, lab in zip(*a.get_legend_handles_labels()):
             seen.setdefault(lab, h)
-    order = [ARMS[a][0] for a in arms if ARMS[a][0] in seen]
+    order = [ARMS[a][0] for a in arms if ARMS[a][0] in seen] + [lab for lab in ("chance (1/7)",) if lab in seen]
     fig.legend([seen[lab] for lab in order], order, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.02),
                frameon=False, handlelength=1.6, columnspacing=0.9)
     fig.subplots_adjust(bottom=0.36, wspace=0.3, top=0.86)
