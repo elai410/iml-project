@@ -25,25 +25,33 @@ right chains and complete trees.
 
 ## Arms (configs/overnight.json)
 
-All arms: width 64, 4 heads, AdamW 1e-3, 16,000 steps or 80 minutes, depth curriculum
-(next depth at 95% training accuracy or after 3,000 steps at a stage), subexpression loss.
-Two-stage arms use a static program (one set of maps, reused at every executor step) that
-reaches the executor through the maps alone, unless named `_codes`.
+All arms: width 64, 4 heads, AdamW 1e-3, 20,000 steps or 90 minutes of training on one CPU
+core (whichever comes first), depth curriculum (next depth at 95% training accuracy or after
+3,000 steps at a stage), subexpression loss. Two-stage arms use a static program (one set of
+maps, reused at every executor step) that reaches the executor through the maps alone,
+unless named `_codes`. LOOP runs 2T steps per update, so within 90 minutes it makes fewer
+updates than the two-stage arms; the comparison is matched in wall-clock time, not updates.
 
-| Arm | Compiler reads | Routing structure | Seeds |
+| Arm | Compiler reads | Routing structure | Seeds (tier) |
 | --- | --- | --- | --- |
-| oracle | none (true child pointers) | none | 2 |
-| anchor_none | random digits | token offsets only | 3 |
-| anchor_abs | random digits | absolute nesting level added to the input | 3 |
-| anchor_rel_given | random digits | depth-relative bias, bracket count | 3 |
-| anchor_rel_learned | random digits | depth-relative bias, learned counter | 3 |
-| vis_rel_given | true digits | depth-relative bias, bracket count | 3 |
-| loop_none | (one looped Transformer, 2T steps) | token offsets only | 2 |
-| loop_rel_given | (one looped Transformer, 2T steps) | depth-relative bias, bracket count | 2 |
-| vis_rel_learned | true digits | depth-relative bias, learned counter | 2 |
-| priority B (run if time allows) | vis_none 2, vis_rel_given_codes 2, blind_rel_given 2, anchor_rel_learned_randpos 1, std 1 | | |
+| oracle | none (true child pointers) | none | 0 (1), 1 (3) |
+| anchor_none | random digits | token offsets only | 0, 1 (1); 2 (2) |
+| anchor_abs | random digits | absolute nesting level added to the input | 0, 1 (1); 2 (2) |
+| anchor_rel_given | random digits | depth-relative bias, bracket count | 0, 1 (1); 2 (2) |
+| anchor_rel_learned | random digits | depth-relative bias, learned counter | 0, 1 (1); 2 (2) |
+| vis_rel_given | true digits | depth-relative bias, bracket count | 0, 1 (1); 2 (2) |
+| loop_rel_given | (one looped Transformer, 2T steps) | depth-relative bias, bracket count | 0, 1 (1) |
+| loop_none | (one looped Transformer, 2T steps) | token offsets only | 0 (1), 1 (3) |
+| tier 3 | vis_none, vis_rel_given_codes, blind_rel_given, anchor_rel_learned_randpos, vis_rel_learned, std (seed 0 each) | | |
 
-Runs go in seed order (every arm's seed 0 first), so a grid cut short keeps every arm.
+The runner starts runs in tier order, four at a time, on the Mac. The confirmatory analysis
+uses every run finished at 12:00 ET on Sunday 20 December 2026 (at least seeds 0 and 1 of
+each confirmatory arm); runs that finish later are reported as additional.
+
+Change before launch: a first version of this file (commit 899ff00) set 16,000 steps or 80
+minutes and three seeds for every arm. A 300-step timing run on the Mac (2.8 updates per
+second, slower than the cloud machine) showed that grid would not finish overnight, so the
+budget and seed tiers above replaced it before any confirmatory run started.
 
 ## Choices made without test data
 

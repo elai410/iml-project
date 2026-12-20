@@ -50,6 +50,8 @@ def load_run(d: Path):
 
 def choose_mult(items: pd.DataFrame) -> int:
     v = items[(items.split == "val") & (items.depth == 5)]
+    if v.empty:  # an external run without validation predictions: its smallest budget
+        return int(items.mult.min())
     acc = v.assign(c=(v.answer == v.pred)).groupby("mult").c.mean()
     best = acc.max()
     return int(min(m for m, a in acc.items() if a >= best - 1e-12))
@@ -107,12 +109,13 @@ def bootstrap(table: Table, arms: dict, spec: dict, B: int, rng: np.random.Gener
     for arm, mats in per_arm.items():
         S[arm] = np.stack([m["sum"].reindex(groups, fill_value=0).values for m in mats])     # [seeds, G]
         N[arm] = np.stack([m["count"].reindex(groups, fill_value=0).values for m in mats])
-    point_seed = {a: list(S[a].sum(1) / np.maximum(N[a].sum(1), 1)) for a in arms}
+    point_seed = {a: list(np.where(N[a].sum(1) > 0, S[a].sum(1) / np.maximum(N[a].sum(1), 1), np.nan)) for a in arms}
     W = rng.multinomial(G, np.full(G, 1.0 / G), size=B).astype(float)                     # [B, G]
     reps = {}
     for arm in arms:
         k = S[arm].shape[0]
         acc_seed = (W @ S[arm].T) / np.maximum(W @ N[arm].T, 1)                              # [B, seeds]
+        acc_seed[:, N[arm].sum(1) == 0] = np.nan                                             # no data for that run
         pick = rng.integers(0, k, size=(B, k))
         reps[arm] = np.take_along_axis(acc_seed, pick, axis=1).mean(1)
     return reps, point_seed
@@ -162,18 +165,21 @@ def main(argv=None):
         raise SystemExit(f"no finished runs in {args.runs}")
     pd.DataFrame(rows).to_csv(out / "runs.csv", index=False)
     sel = pd.DataFrame(sel_rows)
-    sel["trained"] = sel.final_train_d4 >= 0.90  # preregistered: depth-4 training accuracy at least 90%
+    # preregistered: depth-4 training accuracy at least 90% (unknown for external runs without a log)
+    sel["trained"] = np.where(sel.final_train_d4.notna(), sel.final_train_d4 >= 0.90, np.nan)
     sel.to_csv(out / "selected.csv", index=False)
 
     # every split's eval set must be the same across runs, or paired comparisons are wrong
-    ref = None
+    refs = {}
     for name, r in runs.items():
-        key = r["items"][r["items"].mult == r["mult"]][["split", "idx", "group", "answer"]].sort_values(["split", "idx"])
-        key = key.reset_index(drop=True)
-        if ref is None:
-            ref = key
-        elif not key.equals(ref):
-            raise SystemExit(f"{name}: its test expressions differ from the other runs")
+        it = r["items"][r["items"].mult == r["mult"]]
+        for split, g in it.groupby("split"):
+            key = g[["idx", "group", "answer"]].sort_values("idx").reset_index(drop=True)
+            if split not in refs:
+                refs[split] = key
+            elif not key.equals(refs[split]):
+                raise SystemExit(f"{name}: its {split} expressions differ from the other runs")
+    ref = pd.concat([k.assign(split=sp) for sp, k in refs.items()], ignore_index=True)
 
     arms = {}
     for name in runs:
@@ -187,17 +193,18 @@ def main(argv=None):
         for metric in ("acc", "node_acc"):
             reps, point = bootstrap(table, arms, {"split": split, "metric": metric}, args.B, rng)
             for arm in arms:
-                mean = float(np.mean(point[arm]))
+                mean = float(np.nanmean(point[arm])) if np.isfinite(point[arm]).any() else float("nan")
                 lo, hi = np.nanpercentile(reps[arm], [2.5, 97.5])
                 arm_rows.append({"arm": arm, "split": split, "metric": metric, "mean": mean, "lo": lo, "hi": hi,
                                  "seeds": ";".join(f"{x:.4f}" for x in point[arm])})
                 numbers[f"{arm}.{split}.{metric}"] = round(mean, 4)
                 numbers[f"{arm}.{split}.{metric}.lo"] = round(float(lo), 4)
                 numbers[f"{arm}.{split}.{metric}.hi"] = round(float(hi), 4)
-        depths = sorted(ref[ref.split == split].merge(runs[next(iter(runs))]["items"][["split", "idx", "depth"]]
-                                                       .drop_duplicates(), on=["split", "idx"]).depth.unique())
+        depths = sorted(pd.concat([r["items"].loc[r["items"].split == split, "depth"] for r in runs.values()]).unique())
         for dep in depths:
             for name, r in runs.items():
+                if not ((r["items"].split == split).any()):
+                    continue
                 c = table.counts(name, split, "acc", depth=int(dep))
                 n_c = table.counts(name, split, "node_acc", depth=int(dep))
                 depth_rows.append({"arm": arm_of(name), "run": name, "split": split, "depth": int(dep),

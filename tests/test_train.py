@@ -80,3 +80,58 @@ def test_grid_runner_and_analysis_on_a_tiny_grid(tmp_path):
     accs = [per_run[(s["run"], "D_deeper_longer", int(s["mult"]))] for s in sel if s["arm"] == "oracle"]
     assert abs(nums["oracle.D_deeper_longer.acc"] - sum(accs) / len(accs)) < 2e-3
     assert "contrast.T1.diff" in nums
+
+
+def test_external_predictions_join_the_analysis(tmp_path):
+    """Predictions from another codebase, scored by score_predictions.py, are analysed
+    beside a native run, and a perfect predictor scores 1."""
+    import subprocess
+    import sys
+    from pathlib import Path
+    from lp import data as D
+    repo = Path(__file__).resolve().parents[1]
+    runs = tmp_path / "runs"
+    train.main(["--arm", "oracle", "--max_steps", "3", "--eval_every", "3", "--scale", "0.01", "--step_mults", "1",
+                "--diag_n", "4", "--splits", "A_in_range,D_deeper_longer", "--out", str(runs / "oracle_s0")])
+    rows = ["split,idx,pred"]
+    for name in ("A_in_range", "D_deeper_longer"):
+        spec = [s for s in D.default_splits(0.01) if s.name == name][0]
+        for i, ex in enumerate(D.build_split(spec, 7, "infix", 1234)):
+            rows.append(f"{name},{i},{ex.answer}")
+    (tmp_path / "preds.csv").write_text("\n".join(rows) + "\n")
+    r = subprocess.run([sys.executable, str(repo / "scripts" / "score_predictions.py"), "--pred", str(tmp_path / "preds.csv"),
+                        "--name", "perfect_s0", "--out", str(runs), "--scale", "0.01"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    cons = tmp_path / "c.json"
+    cons.write_text(json.dumps([{"id": "X", "a": "perfect", "b": "oracle", "split": "D_deeper_longer", "metric": "acc"}]))
+    r = subprocess.run([sys.executable, str(repo / "scripts" / "analyze.py"), "--runs", str(runs), "--out", str(tmp_path / "res"),
+                        "--contrasts", str(cons), "--B", "50"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    nums = json.load(open(tmp_path / "res" / "numbers.json"))
+    assert nums["perfect.D_deeper_longer.acc"] == 1.0
+    assert "contrast.X.diff" in nums
+
+
+def test_export_writes_every_split_with_consistent_fields(tmp_path):
+    import subprocess
+    import sys
+    from pathlib import Path
+    repo = Path(__file__).resolve().parents[1]
+    r = subprocess.run([sys.executable, str(repo / "scripts" / "export_data.py"), "--out", str(tmp_path / "data"),
+                        "--scale", "0.01", "--train_n", "130"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    rows = [json.loads(l) for l in open(tmp_path / "data" / "splits" / "D_deeper_longer.jsonl")]
+    for row in rows:
+        toks = row["tokens"]
+        assert toks[0] == "[CLS]" and len(row["ops"]) == row["n_ops"]
+        root = [o for o in row["ops"] if o["level"] == 0][0]
+        assert root["value"] == row["answer"]
+        # each operator's value follows from its children's values
+        val = {o["pos"]: o["value"] for o in row["ops"]}
+        for o in row["ops"]:
+            a, b = [val[c] if c in val else int(toks[c]) for c in (o["left"], o["right"])]
+            op = toks[o["pos"]]
+            assert o["value"] == {"+": (a + b) % 7, "-": (a - b) % 7, "*": (a * b) % 7}[op]
+    with gzip.open(tmp_path / "data" / "train.jsonl.gz", "rt") as f:
+        train_rows = [json.loads(l) for l in f]
+    assert len(train_rows) == 130 and max(r["depth"] for r in train_rows) <= 4 and max(r["n_ops"] for r in train_rows) <= 10
