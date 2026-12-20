@@ -186,3 +186,31 @@ def test_figures_draw_from_a_tiny_grid(tmp_path):
     assert r.returncode == 0, r.stdout + r.stderr
     for f in ("fig_depth.png", "fig_contrasts.png", "fig_mechanism.png"):
         assert (tmp_path / "fig" / f).stat().st_size > 1000
+
+
+def test_routing_repair_keeps_the_learned_program_as_its_baseline(tmp_path):
+    """The 'learned' variant must reproduce the run's own evaluation; repairs change only operator and CLS rows."""
+    import subprocess
+    import sys
+    from pathlib import Path
+    repo = Path(__file__).resolve().parents[1]
+    common = ["--max_steps", "4", "--eval_every", "4", "--scale", "0.01", "--step_mults", "1,2", "--diag_n", "4",
+              "--splits", "A_in_range,E_far"]
+    train.main(["--arm", "anchor", "--struct", "abs", *common, "--out", str(tmp_path / "abs")])
+    r = subprocess.run([sys.executable, str(repo / "scripts" / "routing_repair.py"), "--run", str(tmp_path / "abs"),
+                        "--n_roles", "100000"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    info = json.loads(r.stdout.strip().splitlines()[-1])
+    rows = list(csv.DictReader(open(tmp_path / "abs" / "diag_repair.csv")))
+    assert {r["variant"] for r in rows} == {"learned", "operators repaired", "operators and answer repaired"}
+    base = info["base_mult"]
+    summ = json.load(open(tmp_path / "abs" / "summary.json"))
+    for split in ("A_in_range", "E_far"):
+        sel = [r for r in rows if r["split"] == split and r["variant"] == "learned" and float(r["m"]) == base]
+        acc = sum(int(r["correct"]) for r in sel) / len(sel)
+        assert abs(acc - summ["splits"][f"{split}@{base}T"]["acc"]) < 1e-3
+    # the oracle arm is skipped: its maps are the true parse already
+    train.main(["--arm", "oracle", *common, "--out", str(tmp_path / "oracle")])
+    r = subprocess.run([sys.executable, str(repo / "scripts" / "routing_repair.py"), "--run", str(tmp_path / "oracle")],
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and "skipped" in r.stdout

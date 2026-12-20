@@ -4,8 +4,8 @@
 
 fig_depth.png      answer and per-operator accuracy by nesting depth for the main arms
 fig_contrasts.png  the preregistered contrasts, with intervals and decision thresholds
-fig_mechanism.png  (needs scripts/diagnostics.py outputs) how often the learned program
-                   names the right children, by depth, and accuracy against executor steps
+fig_mechanism.png  (needs scripts/diagnostics.py outputs) how often the answer map points at the
+                   root operator, by depth, and accuracy at depths 12 and 16 against executor steps
 
 The drawing functions take data frames and return the figure, so a notebook can apply its
 own style first; main() applies a plain matplotlib style.
@@ -201,26 +201,44 @@ def program_accuracy(prog: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
-def draw_mechanism(prog: pd.DataFrame, sweep: pd.DataFrame, arms=None, figsize=(6.5, 2.7),
-                   titles=("Program accuracy by depth", "Accuracy at depths 12 and 16 by step budget")):
+def root_pointer(prog: pd.DataFrame) -> pd.DataFrame:
+    """Share of expressions whose answer map (at CLS) has either head on the root operator, per run and depth.
+    A learned program can also reach the root through its brackets, so the in-range rate is each run's baseline."""
+    cls = prog[prog.height == -1]
+    out = []
+    for run, g in cls.groupby("run"):
+        g = g.assign(hit=((g.h0_left == 1) | (g.h1_right == 1)).astype(float))
+        for d, split in SOURCE.items():
+            s = g[(g.split == split) & (g.depth == d)]
+            if len(s):
+                out.append({"run": run, "arm": g.arm.iloc[0], "depth": d, "value": s.hit.mean(), "n": len(s)})
+    return pd.DataFrame(out, columns=["run", "arm", "depth", "value", "n"])
+
+
+def draw_mechanism(prog: pd.DataFrame, sweep: pd.DataFrame, arms=None, figsize=(6.5, 2.8),
+                   titles=("Answer map on the root operator", "Accuracy at depths 12 and 16 by steps")):
     fig, axes = plt.subplots(1, 2, figsize=figsize)
-    pa = program_accuracy(prog) if len(prog) else pd.DataFrame(columns=["arm", "run", "depth", "value"])
-    arms = [a for a in (arms or ARMS) if a in set(pa.arm) | set(sweep.arm if len(sweep) else [])]
+    rp = root_pointer(prog) if len(prog) else pd.DataFrame(columns=["run", "arm", "depth", "value", "n"])
+    present = set(rp.arm) | (set(sweep.arm) if len(sweep) else set())
+    arms = [a for a in (arms or ARMS) if a in present]
     ax = axes[0]
     _depth_axis(ax)
     for arm in arms:
-        t = pa[pa.arm == arm]
-        if t.empty or arm == "oracle":
+        t = rp[rp.arm == arm]
+        if t.empty or arm == "oracle":  # ORACLE's maps are the true parse by construction
             continue
         label, color, marker, ls = ARMS[arm]
         for seg in ((1, 2, 3, 4, 5, 6, 7, 8), (12, 16)):
             s = t[t.depth.isin(seg)]
             if s.empty:
                 continue
+            for run, g in s.groupby("run"):  # each seed, thin
+                g = g.sort_values("depth")
+                ax.plot([XPOS[d] for d in g.depth], 100 * g.value, color=color, lw=0.6, alpha=0.35, zorder=2)
             m = s.groupby("depth").value.mean().sort_index()
             ax.plot([XPOS[d] for d in m.index], 100 * m.values, color=color, lw=1.6, ls=ls, marker=marker, ms=4,
-                    label=label if seg[0] == 1 else None)
-    ax.set_ylabel("Operators with both children right (%)")
+                    zorder=3, label=label if seg[0] == 1 else None)
+    ax.set_ylabel("Expressions (%)")
     ax.set_title(titles[0], loc="left")
     ax = axes[1]
     if len(sweep):
@@ -230,16 +248,23 @@ def draw_mechanism(prog: pd.DataFrame, sweep: pd.DataFrame, arms=None, figsize=(
             if t.empty:
                 continue
             label, color, marker, ls = ARMS[arm]
-            acc = t.groupby("m").apply(lambda g: g.correct.sum() / g.n.sum())
-            ax.plot(acc.index, 100 * acc.values, color=color, lw=1.6, ls=ls, marker=marker, ms=4)
+            tot = t.groupby("m")[["correct", "n"]].sum()
+            ax.plot(tot.index, 100 * tot.correct / tot.n, color=color, lw=1.6, ls=ls, marker=marker, ms=4, label=label)
         ax.axhline(100 * CHANCE, color="#6B6B6B", lw=0.8, ls=":")
-        ax.set_xlabel("Executor steps, in units of depth + 2")
-        ax.set_ylabel("Accuracy at depths 12 and 16 (%)")
+        ax.set_xticks(sorted(e.m.unique()))
+        ax.set_xticklabels([f"{m:g}T" for m in sorted(e.m.unique())])
+        ax.set_xlabel("Executor steps (T = depth + 2)")
+        ax.set_ylabel("Answer accuracy (%)")
         ax.set_ylim(0, 104)
     ax.set_title(titles[1], loc="left")
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.02), frameon=False)
-    fig.subplots_adjust(bottom=0.33, wspace=0.32, top=0.86)
+    seen = {}
+    for a in axes:  # one legend for both panels: ORACLE and LOOP appear only on the right
+        for h, lab in zip(*a.get_legend_handles_labels()):
+            seen.setdefault(lab, h)
+    order = [ARMS[a][0] for a in arms if ARMS[a][0] in seen]
+    fig.legend([seen[lab] for lab in order], order, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.02),
+               frameon=False, handlelength=1.6, columnspacing=0.9)
+    fig.subplots_adjust(bottom=0.36, wspace=0.3, top=0.86)
     return fig
 
 
