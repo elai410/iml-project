@@ -344,6 +344,7 @@ class PoolSampler:
 
     def __init__(self, base, n_templates: int, K: int, seed: int):
         self.groups = [base.batch(1, K) for _ in range(n_templates)]
+        self.depths = base.depths
         self.rng = random.Random(seed)
 
     def batch(self, G: int, K: int, max_depth: int | None = None):
