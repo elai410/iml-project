@@ -27,6 +27,8 @@ python -m pytest -q                 # about 2 seconds, no GPU and no data needed
 | `scripts/run_grid.py` | Runs a grid of training runs several at a time; resumable; packs `results.tar.gz`. |
 | `scripts/make_grids.py` | Writes `configs/overnight.json`, the grid of the preregistered comparison. |
 | `scripts/analyze.py` | Step-budget choice on validation, tables, the preregistered contrasts with a two-level bootstrap, `numbers.json`. |
+| `scripts/export_data.py` | Writes the test sets and a training stream to JSON-lines files for any framework. |
+| `scripts/score_predictions.py` | Turns another model's predictions into a run folder that `analyze.py` reads. |
 | `configs/contrasts.json` | The contrasts that `PREREGISTRATION.md` fixes. |
 | `scripts/dataset_stats.py` | How much of a deep expression can change its answer, under mod 10, mod 7, and the no-absorption sampler. |
 | `tests/` | Known-answer and invariance tests for the data and every model configuration. |
@@ -76,3 +78,18 @@ python scripts/analyze.py --runs runs/overnight --out results/overnight
 `run_grid.py` skips finished runs, so the same command resumes after an interruption.
 `analyze.py` writes `analysis.md`, the tables behind it, and `numbers.json`.
 `PREREGISTRATION.md` fixes the endpoints and the decision rules before the grid runs.
+
+## Running another design on the same task
+
+```
+python scripts/export_data.py --out data             # data/splits/*.jsonl and data/train.jsonl.gz (1,000,000 expressions)
+# train any model on data/train.jsonl.gz; choose checkpoints on data/splits/val.jsonl only
+# write preds.csv with columns split,idx,pred for every line of every file in data/splits/
+python scripts/score_predictions.py --pred preds.csv --name mydesign_s0 --out runs/partner \
+    --n_params 150000 --train_examples 1280000 --notes "what the model is"
+python scripts/analyze.py --runs runs/partner --out results/partner
+```
+
+`score_predictions.py` rebuilds the test sets from `lp/data.py` and checks every row against
+them, so predictions on the wrong expressions stop with a message. Its run folders can sit
+beside the grid's runs in one folder, and `analyze.py` then puts every design in one table.
