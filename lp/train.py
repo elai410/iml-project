@@ -47,7 +47,7 @@ def parse_args(argv=None):
                    help="SOP discrete programs: nearest key with p >= 1/2, or the largest soft weight")
     a.add_argument("--sop_mask", default="none", choices=["none", "deeper"],
                    help="SOP arm: deeper = operator rows never match a key at a shallower nesting level")
-    a.add_argument("--sop_shape", default="none", choices=["none", "shallow", "unimodal"],
+    a.add_argument("--sop_shape", default="none", choices=["none", "shallow", "root", "unimodal"],
                    help="SOP arm: shape prior on the depth-difference axis of the table (only lowers entries)")
     a.add_argument("--executor", default="mlp", choices=["mlp", "circuit"],
                    help="two-stage executor: the MLP executor, or a probabilistic circuit (value distributions, learned op tables)")

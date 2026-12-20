@@ -48,6 +48,9 @@ def check(run: str, shape: str | None = None) -> dict:
     with torch.no_grad():
         P = torch.sigmoid(sb.closed())                      # [heads, qtype, direction, bin, ktype]
     K = sb.K
+    # a learned counter may count depth with either sign: read the orientation off the CLS row (CLS has a
+    # child and no parent; its strongest match with an operator on its right lies on the children's side)
+    sign = 1 if int(P[:, TY["CLS"], 2, :2 * K + 1, TY["op"]].max(0).values.argmax()) >= K else -1
     differ, n = [], 0
     keys = (TY["CLS"], TY["("], TY[")"], TY["op"], TY["num"])
     for head, q, d, b, k in itertools.product(range(P.shape[0]), (TY["op"], TY["CLS"]), (0, 2), range(2 * K + 1), keys):
@@ -56,10 +59,11 @@ def check(run: str, shape: str | None = None) -> dict:
         dc = b - K
         learned = bool(P[head, q, d, b, k] >= 0.5)
         n += 1
-        if learned != parse_rule(head, q, d, dc, k):
+        if learned != parse_rule(head, q, d, sign * dc, k):
             differ.append({"head": head, "query": TYPES[q], "direction": DIRS[d], "depth_difference": dc,
                            "key": TYPES[k], "p": round(float(P[head, q, d, b, k]), 4)})
-    out = {"run": os.path.basename(os.path.normpath(run)), "shape": sb.shape, "entries": n, "differ": len(differ),
+    out = {"run": os.path.basename(os.path.normpath(run)), "shape": sb.shape, "orientation": sign,
+           "entries": n, "differ": len(differ),
            "differences": differ, "ambiguous_at_one_half": int(((P - 0.5).abs() < 1e-6).sum())}
     ex = getattr(model, "executor", None)
     if hasattr(ex, "W"):
@@ -80,7 +84,7 @@ def check(run: str, shape: str | None = None) -> dict:
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--run", required=True, nargs="+")
-    a.add_argument("--shape", default=None, choices=[None, "none", "shallow", "unimodal"])
+    a.add_argument("--shape", default=None, choices=[None, "none", "shallow", "root", "unimodal"])
     o = a.parse_args()
     for r in o.run:
         res = check(r, o.shape)

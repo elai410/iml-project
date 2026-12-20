@@ -138,9 +138,20 @@ class StructBias(nn.Module):
         K = self.K
         cols = [t[..., b, :] for b in range(t.shape[-2])]
         out = list(cols)
-        if self.shape == "shallow":
-            for b in range(K - 1, -1, -1):  # bin K is a difference of 0; bins below it are shallower keys
-                out[b] = torch.minimum(cols[b], out[b + 1])
+        if self.shape in ("shallow", "root"):
+            flip = False
+            if self.shape == "root" and self.qtype:
+                # orient the prior by the learned program instead of by the sign of the coordinate (a learned
+                # counter may count depth with either sign): CLS has a child and no parent, so the bin where
+                # its strongest match with an operator on its right lies is the children's side
+                P = torch.sigmoid(t.detach())[:, 1, 2, :2 * K + 1, 4]     # [H, bins]: CLS, right, operator keys
+                flip = int(P.max(0).values.argmax()) < K
+            if not flip:
+                for b in range(K - 1, -1, -1):  # bin K is a difference of 0; bins below it are shallower keys
+                    out[b] = torch.minimum(cols[b], out[b + 1])
+            else:
+                for b in range(K + 1, 2 * K + 1):
+                    out[b] = torch.minimum(cols[b], out[b - 1])
             return torch.stack(out, -2)
         if self.shape == "unimodal":
             n = 2 * K + 1

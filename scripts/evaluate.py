@@ -84,7 +84,7 @@ def main():
     a.add_argument("--threads", type=int, default=1)
     a.add_argument("--hard", action="store_true", help="same as --disc argmax --tag hard")
     a.add_argument("--mask", default=None, choices=[None, "none", "deeper"])
-    a.add_argument("--shape", default=None, choices=[None, "none", "shallow", "unimodal"])
+    a.add_argument("--shape", default=None, choices=[None, "none", "shallow", "root", "unimodal"])
     a.add_argument("--disc", default="soft", choices=["soft", "argmax", "thresh"])
     a.add_argument("--tag", default="")
     o = a.parse_args()
