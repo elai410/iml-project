@@ -2,8 +2,10 @@
 
   python scripts/run_grid.py --grid configs/overnight.json --out runs/overnight --jobs 4
 
-The grid file is a JSON list of {"name": ..., "args": [...]} entries, in priority order.
-Each run writes to <out>/<name>/. A run whose summary.json exists is skipped, so the
+The grid file is a JSON list of {"name": ..., "args": [...]} entries, in priority order. An entry
+may also give "cmd" (the program and its own options, default ["-m", "lp.train"]) and "done"
+(the file that marks it finished, default summary.json).
+Each run writes to <out>/<name>/. A run whose marker file exists is skipped, so the
 command can be started again after an interruption and only unfinished runs are redone.
 A failed run is recorded and the grid goes on. status.json records every run's state;
 results.tar.gz packs every finished run (all files) when the grid ends.
@@ -61,7 +63,7 @@ def main(argv=None):
     queue = []
     for run in grid:
         d = out / run["name"]
-        if (d / "summary.json").exists():
+        if (d / run.get("done", "summary.json")).exists():
             status[run["name"]] = {"state": "done", "note": "found finished"}
             continue
         queue.append(run)
@@ -69,7 +71,7 @@ def main(argv=None):
           f"{args.jobs} at a time", flush=True)
     if args.dry_run:
         for run in queue:
-            print(" ".join([args.python, "-m", "lp.train", *run["args"], "--out", str(out / run["name"])]))
+            print(" ".join([args.python, *run.get("cmd", ["-m", "lp.train"]), *run["args"], "--out", str(out / run["name"])]))
         return
 
     running = {}
@@ -82,11 +84,11 @@ def main(argv=None):
         while queue and len(running) < args.jobs:
             run = queue.pop(0)
             d = out / run["name"]
-            if d.exists():
-                shutil.rmtree(d)  # an unfinished earlier attempt
-            d.mkdir(parents=True)
-            cmd = [args.python, "-m", "lp.train", *run["args"], "--out", str(d), "--threads", "1"]
-            log = open(d / "train.log", "w")
+            if d.exists() and not (d / "summary.json").exists():
+                shutil.rmtree(d)  # an unfinished earlier attempt (a trained run keeps its model for the evaluations)
+            d.mkdir(parents=True, exist_ok=True)
+            cmd = [args.python, *run.get("cmd", ["-m", "lp.train"]), *run["args"], "--out", str(d), "--threads", "1"]
+            log = open(d / "train.log", "a")
             proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env, cwd=str(REPO))
             running[run["name"]] = (proc, log, time.time())
             status[run["name"]] = {"state": "running", "started": time.strftime("%Y-%m-%d %H:%M:%S")}
@@ -99,7 +101,8 @@ def main(argv=None):
                 continue
             log.close()
             minutes = round((time.time() - t0) / 60, 1)
-            ok = rc == 0 and (out / name / "summary.json").exists()
+            entry = next(r for r in grid if r["name"] == name)
+            ok = rc == 0 and (out / name / entry.get("done", "summary.json")).exists()
             status[name] = {"state": "done" if ok else "failed", "exit": rc, "minutes": minutes,
                             "finished": time.strftime("%Y-%m-%d %H:%M:%S")}
             save()

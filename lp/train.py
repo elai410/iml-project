@@ -47,6 +47,8 @@ def parse_args(argv=None):
                    help="SOP discrete programs: nearest key with p >= 1/2, or the largest soft weight")
     a.add_argument("--sop_mask", default="none", choices=["none", "deeper"],
                    help="SOP arm: deeper = operator rows never match a key at a shallower nesting level")
+    a.add_argument("--sop_shape", default="none", choices=["none", "shallow", "unimodal"],
+                   help="SOP arm: shape prior on the depth-difference axis of the table (only lowers entries)")
     a.add_argument("--executor", default="mlp", choices=["mlp", "circuit"],
                    help="two-stage executor: the MLP executor, or a probabilistic circuit (value distributions, learned op tables)")
     a.add_argument("--sop_l1", type=float, default=0.0,
@@ -300,12 +302,15 @@ def build_eval_sets(args):
 
 def model_from_args(args):
     g = lambda k, d: getattr(args, k, d)
-    return build_model(args.arm, args.p, args.D, args.H, args.family, args.program, args.exec_codes,
+    model = build_model(args.arm, args.p, args.D, args.H, args.family, args.program, args.exec_codes,
                        args.Hp, args.std_layers, args.loop_mult, args.struct, args.coord, args.fmt,
                        g("sop_attn", "geometric"), g("comp_steps", 0), g("qtype", False),
                        g("content", "full") != "none", g("ptr_family", None), g("sop_rows", "all"),
                        g("sop_st", False) or bool(g("sop_st_after", 0)), g("sop_init", 0.0),
                        g("sop_st_mode", "threshold"), g("sop_mask", "none"), g("executor", "mlp"))
+    if g("sop_shape", "none") != "none":
+        model.pointers.sbias.shape = args.sop_shape
+    return model
 
 
 def final_eval(model, sets, args, out_dir, summary, mults, tag=""):

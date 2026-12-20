@@ -16,7 +16,23 @@ PROTO = ["--max_steps", "20000", "--curriculum", "--curriculum_patience", "3000"
 
 SOPC = ["--arm", "sop", "--sop_attn", "geometric", "--struct", "rel", "--executor", "circuit"]
 
+# test-time variants run after training (scripts/train_then_eval.py): TAG=MASK:SHAPE:DISC
+POST_SOP = ["thr=-:-:thresh", "shallow_soft=-:shallow:soft", "shallow_thr=-:shallow:thresh", "mask_thr=deeper:-:thresh"]
+POST_BUILTIN = ["thr=-:-:thresh", "arg=-:-:argmax"]           # mask or shape prior built in during training
+POST_MLP = ["shallow_soft=-:shallow:soft", "mask_soft=deeper:-:soft", "shallow_arg=-:shallow:argmax"]
+POST = {"sopc": POST_SOP, "sopc_i2": POST_SOP, "sopc_learned_i2": POST_SOP, "sopc_noaux_i2": POST_SOP,
+        "sopc_shallow_i2": POST_BUILTIN, "sopc_shallow": POST_BUILTIN, "sopc_deeper": POST_BUILTIN,
+        "sop_mlp": POST_MLP, "sop_mlp_i2": POST_MLP}
+
 ARMS = {
+    # final configurations (20 December, night): structure-only programs, circuit executor
+    "sopc_i2":           [*SOPC, "--coord", "given", "--sop_init", "-2"],
+    "sopc_shallow_i2":   [*SOPC, "--coord", "given", "--sop_init", "-2", "--sop_shape", "shallow"],
+    "sopc_shallow":      [*SOPC, "--coord", "given", "--sop_shape", "shallow"],
+    "sopc_learned_i2":   [*SOPC, "--coord", "learned", "--sop_init", "-2"],
+    "sopc_noaux_i2":     [*SOPC, "--coord", "given", "--sop_init", "-2", "--aux_w", "0"],
+    "sop_mlp":           ["--arm", "sop", "--sop_attn", "geometric", "--struct", "rel", "--coord", "given"],
+    "sop_mlp_i2":        ["--arm", "sop", "--sop_attn", "geometric", "--struct", "rel", "--coord", "given", "--sop_init", "-2"],
     # final configuration and its ablations (20 December, evening)
     "sopc_deeper":         [*SOPC, "--coord", "given", "--sop_mask", "deeper"],
     "sopc":                [*SOPC, "--coord", "given"],
@@ -45,7 +61,11 @@ ARMS = {
 
 def entry(arm, seed, minutes, jitter=0):
     tag = f"{arm}_j{jitter}_s{seed}"
-    return {"name": tag, "args": ["--seed", str(seed), *PROTO, "--minutes", str(minutes), "--jitter", str(jitter), *ARMS[arm]]}
+    e = {"name": tag, "args": ["--seed", str(seed), *PROTO, "--minutes", str(minutes), "--jitter", str(jitter), *ARMS[arm]]}
+    if arm in POST:
+        e["cmd"] = ["scripts/train_then_eval.py", *[x for spec in POST[arm] for x in ("--post", spec)], "--"]
+        e["done"] = "post_done.json"
+    return e
 
 
 def main():

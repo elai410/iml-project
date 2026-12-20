@@ -125,6 +125,32 @@ class StructBias(nn.Module):
         self.nb = 2 * K + 2  # one spare slot so interpolation at +K stays in range
         shape = (H, N_TYPES, 3, self.nb, N_TYPES) if qtype else (H, 3, self.nb, N_TYPES)
         self.table = nn.Parameter(torch.full(shape, float(init)))
+        self.shape = "none"  # shape prior on the depth-difference axis (train- or test-time switch)
+
+    def closed(self) -> torch.Tensor:
+        """The table under a shape prior along the depth-difference axis (dim -2). Both priors only
+        lower entries. shallow: an entry is no larger than the entry one level less shallow, so moving
+        to shallower keys never raises the match logit. unimodal: every slice is non-increasing away
+        from its largest entry (in both directions)."""
+        t = self.table
+        if self.shape == "none":
+            return t
+        K = self.K
+        cols = [t[..., b, :] for b in range(t.shape[-2])]
+        out = list(cols)
+        if self.shape == "shallow":
+            for b in range(K - 1, -1, -1):  # bin K is a difference of 0; bins below it are shallower keys
+                out[b] = torch.minimum(cols[b], out[b + 1])
+            return torch.stack(out, -2)
+        if self.shape == "unimodal":
+            n = 2 * K + 1
+            m = t[..., :n, :].argmax(-2)
+            for b in range(n - 2, -1, -1):
+                out[b] = torch.where(b < m, torch.minimum(cols[b], out[b + 1]), cols[b])
+            for b in range(1, n):
+                out[b] = torch.where(b > m, torch.minimum(cols[b], out[b - 1]), out[b])
+            return torch.stack(out, -2)
+        raise ValueError(f"unknown shape prior {self.shape}")
 
     def forward(self, c: torch.Tensor, types: torch.Tensor) -> torch.Tensor:
         B, L = c.shape
@@ -141,7 +167,7 @@ class StructBias(nn.Module):
             base = direction[None] * self.nb
         idx_lo = (base + lo) * N_TYPES + kt
         idx_hi = (base + lo + 1) * N_TYPES + kt
-        flat = self.table.view(self.H, -1)
+        flat = self.closed().reshape(self.H, -1)
         b_lo = flat[:, idx_lo]                                           # [H, B, L, L]
         b_hi = flat[:, idx_hi]
         out = (1 - frac)[None] * b_lo + frac[None] * b_hi
