@@ -4,8 +4,8 @@
 
 fig_depth.png      answer and per-operator accuracy by nesting depth for the main arms
 fig_contrasts.png  the preregistered contrasts, with intervals and decision thresholds
-fig_mechanism.png  (needs scripts/diagnostics.py outputs) how often the answer map points at the
-                   root operator, by depth, and accuracy at depths 12 and 16 against executor steps
+fig_mechanism.png  per-operator accuracy against subtree height at depths 12 and 16, and (with
+                   scripts/diagnostics.py outputs) answers there against executor steps
 
 The drawing functions take data frames and return the figure, so a notebook can apply its
 own style first; main() applies a plain matplotlib style.
@@ -215,30 +215,35 @@ def root_pointer(prog: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out, columns=["run", "arm", "depth", "value", "n"])
 
 
-def draw_mechanism(prog: pd.DataFrame, sweep: pd.DataFrame, arms=None, figsize=(6.5, 2.8),
-                   titles=("Answer map on the root operator", "Accuracy at depths 12 and 16 by steps")):
+def draw_mechanism(by_height: pd.DataFrame, sweep: pd.DataFrame, arms=None, split: str = "E_far", figsize=(6.5, 2.8),
+                   titles=("Operators by subtree height, depths 12 and 16", "Answers at depths 12 and 16 by steps")):
+    """Left: per-operator accuracy against the height of the operator's subtree on one split (every run at
+    its chosen budget). Right: answer accuracy on Test E against executor steps (diagnostics sweep)."""
     fig, axes = plt.subplots(1, 2, figsize=figsize)
-    rp = root_pointer(prog) if len(prog) else pd.DataFrame(columns=["run", "arm", "depth", "value", "n"])
-    present = set(rp.arm) | (set(sweep.arm) if len(sweep) else set())
+    present = set(by_height.arm) | (set(sweep.arm) if len(sweep) else set())
     arms = [a for a in (arms or ARMS) if a in present]
     ax = axes[0]
-    _depth_axis(ax)
+    t_all = by_height[by_height.split == split]
+    hmax = int(t_all.height.max()) if len(t_all) else 16
+    ax.axvspan(0.5, 4.5, color="#EDEDED", zorder=0, lw=0)
+    ax.text(2.5, 45, "training\nheights", ha="center", va="center", fontsize=plt.rcParams["legend.fontsize"],
+            color="#6B6B6B")
+    ax.axhline(100 * CHANCE, color="#6B6B6B", lw=0.8, ls=":", zorder=1)
     for arm in arms:
-        t = rp[rp.arm == arm]
-        if t.empty or arm == "oracle":  # ORACLE's maps are the true parse by construction
+        t = t_all[t_all.arm == arm]
+        if t.empty:
             continue
         label, color, marker, ls = ARMS[arm]
-        for seg in ((1, 2, 3, 4, 5, 6, 7, 8), (12, 16)):
-            s = t[t.depth.isin(seg)]
-            if s.empty:
-                continue
-            for run, g in s.groupby("run"):  # each seed, thin
-                g = g.sort_values("depth")
-                ax.plot([XPOS[d] for d in g.depth], 100 * g.value, color=color, lw=0.6, alpha=0.35, zorder=2)
-            m = s.groupby("depth").value.mean().sort_index()
-            ax.plot([XPOS[d] for d in m.index], 100 * m.values, color=color, lw=1.6, ls=ls, marker=marker, ms=4,
-                    zorder=3, label=label if seg[0] == 1 else None)
-    ax.set_ylabel("Expressions (%)")
+        for run, g in t.groupby("run"):  # each seed, thin
+            g = g.sort_values("height")
+            ax.plot(g.height, 100 * g.node_acc, color=color, lw=0.6, alpha=0.35, zorder=2)
+        m = t.groupby("height").node_acc.mean().sort_index()
+        ax.plot(m.index, 100 * m.values, color=color, lw=1.6, ls=ls, marker=marker, ms=3, zorder=3, label=label)
+    ax.set_xlim(0.5, hmax + 0.5)
+    ax.set_ylim(0, 104)
+    ax.set_xticks([1, 4, 8, 12, 16] if hmax >= 16 else list(range(1, hmax + 1)))
+    ax.set_xlabel("Height of the operator's subtree")
+    ax.set_ylabel("Operators computed right (%)")
     ax.set_title(titles[0], loc="left")
     ax = axes[1]
     if len(sweep):
@@ -251,14 +256,15 @@ def draw_mechanism(prog: pd.DataFrame, sweep: pd.DataFrame, arms=None, figsize=(
             tot = t.groupby("m")[["correct", "n"]].sum()
             ax.plot(tot.index, 100 * tot.correct / tot.n, color=color, lw=1.6, ls=ls, marker=marker, ms=4, label=label)
         ax.axhline(100 * CHANCE, color="#6B6B6B", lw=0.8, ls=":")
-        ax.set_xticks(sorted(e.m.unique()))
-        ax.set_xticklabels([f"{m:g}T" for m in sorted(e.m.unique())])
+        ms = sorted(e.m.unique())
+        ax.set_xticks(ms)
+        ax.set_xticklabels([f"{m:g}T" for m in ms])
         ax.set_xlabel("Executor steps (T = depth + 2)")
-        ax.set_ylabel("Answer accuracy (%)")
+        ax.set_ylabel("Answers right (%)")
         ax.set_ylim(0, 104)
     ax.set_title(titles[1], loc="left")
     seen = {}
-    for a in axes:  # one legend for both panels: ORACLE and LOOP appear only on the right
+    for a in axes:
         for h, lab in zip(*a.get_legend_handles_labels()):
             seen.setdefault(lab, h)
     order = [ARMS[a][0] for a in arms if ARMS[a][0] in seen]
@@ -302,11 +308,11 @@ def main(argv=None):
     fig.savefig(out / "fig_contrasts.png")
     plt.close(fig)
     if args.runs:
-        prog, sweep = load_diagnostics(args.runs)
-        if len(prog) or len(sweep):
-            fig = draw_mechanism(prog, sweep, arms=MAIN_ARMS)
-            fig.savefig(out / "fig_mechanism.png")
-            plt.close(fig)
+        _, sweep = load_diagnostics(args.runs)
+        by_height = pd.read_csv(Path(args.analysis) / "by_height.csv")
+        fig = draw_mechanism(by_height, sweep, arms=MAIN_ARMS)
+        fig.savefig(out / "fig_mechanism.png")
+        plt.close(fig)
     print(f"figures in {out}")
 
 
