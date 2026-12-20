@@ -268,6 +268,19 @@ def draw_mechanism(prog: pd.DataFrame, sweep: pd.DataFrame, arms=None, figsize=(
     return fig
 
 
+# the arms and titles of the write-up's figures; the titles state this grid's result, so check them against new data
+MAIN_ARMS = ["oracle", "vis_rel_given", "loop_rel_given", "anchor_rel_given", "anchor_rel_learned", "anchor_abs",
+             "anchor_none"]
+DEPTH_TITLES = ("Relative routing leads, until depth 12", "Per-operator accuracy falls more slowly")
+
+
+def contrast_title(con: pd.DataFrame) -> str:
+    d = 100 * con.set_index("id").loc[["P1", "P2"], "diff"]
+    rule = RULES["P1"][1]
+    verb = "short of" if d.min() < rule else "meeting"
+    return f"Depth-relative routing beats both controls by {d.min():.0f} to {d.max():.0f} points,\n{verb} the preregistered {rule}"
+
+
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--analysis", required=True)
@@ -276,21 +289,22 @@ def main(argv=None):
     args = a.parse_args(argv)
     plt.rcParams.update({"font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9, "legend.fontsize": 8,
                          "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.spines.top": False,
-                         "axes.spines.right": False, "savefig.dpi": 400, "savefig.bbox": "tight"})
+                         "axes.spines.right": False, "xtick.direction": "out", "ytick.direction": "out",
+                         "legend.frameon": False, "savefig.dpi": 400, "savefig.bbox": "tight"})
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     by_depth = pd.read_csv(Path(args.analysis) / "by_depth.csv")
-    fig = draw_depth(by_depth)
+    fig = draw_depth(by_depth, arms=MAIN_ARMS, figsize=(6.5, 2.8), titles=DEPTH_TITLES)
     fig.savefig(out / "fig_depth.png")
     plt.close(fig)
     con = pd.read_csv(Path(args.analysis) / "contrasts.csv")
-    fig = draw_contrasts(con)
+    fig = draw_contrasts(con, title=contrast_title(con) if {"P1", "P2"} <= set(con.id) else "Preregistered contrasts")
     fig.savefig(out / "fig_contrasts.png")
     plt.close(fig)
     if args.runs:
         prog, sweep = load_diagnostics(args.runs)
         if len(prog) or len(sweep):
-            fig = draw_mechanism(prog, sweep)
+            fig = draw_mechanism(prog, sweep, arms=MAIN_ARMS)
             fig.savefig(out / "fig_mechanism.png")
             plt.close(fig)
     print(f"figures in {out}")

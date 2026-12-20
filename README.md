@@ -29,6 +29,9 @@ python -m pytest -q                 # about 2 seconds, no GPU and no data needed
 | `scripts/analyze.py` | Step-budget choice on validation, tables, the preregistered contrasts with a two-level bootstrap, `numbers.json`. |
 | `scripts/export_data.py` | Writes the test sets and a training stream to JSON-lines files for any framework. |
 | `scripts/score_predictions.py` | Turns another model's predictions into a run folder that `analyze.py` reads. |
+| `scripts/diagnostics.py` | Exploratory, per run: where each two-stage map points against the true parse (`diag_program.csv.gz`) and accuracy against executor steps from 0.75T to 4T (`diag_sweep.csv`). |
+| `scripts/routing_repair.py` | Exploratory, per two-stage run: the run's own executor given the true parse in its own head order, at its budget and at 4T (`diag_repair.csv`). |
+| `scripts/figures.py` | The write-up's figures from the analysis outputs and the diagnostics. |
 | `configs/contrasts.json` | The contrasts that `PREREGISTRATION.md` fixes. |
 | `scripts/dataset_stats.py` | How much of a deep expression can change its answer, under mod 10, mod 7, and the no-absorption sampler. |
 | `tests/` | Known-answer and invariance tests for the data and every model configuration. |
@@ -78,6 +81,23 @@ python scripts/analyze.py --runs runs/overnight --out results/overnight
 `run_grid.py` skips finished runs, so the same command resumes after an interruption.
 `analyze.py` writes `analysis.md`, the tables behind it, and `numbers.json`.
 `PREREGISTRATION.md` fixes the endpoints and the decision rules before the grid runs.
+
+Sensitivity analysis: the same analysis on the runs whose training accuracy at depth 4 ended at
+0.90 or above (`trained` = 1 in `selected.csv`).
+
+```
+mkdir -p runs/overnight_trained
+python -c "import csv,os; [os.symlink(os.path.abspath('runs/overnight/'+r['run']), 'runs/overnight_trained/'+r['run']) for r in csv.DictReader(open('results/overnight/selected.csv')) if float(r['trained'])==1]"
+python scripts/analyze.py --runs runs/overnight_trained --out results/sensitivity_trained
+```
+
+Exploratory diagnostics and the figures:
+
+```
+for r in runs/overnight/*/; do python scripts/diagnostics.py --run "$r"; done
+for r in runs/overnight/anchor_* runs/overnight/vis_*; do python scripts/routing_repair.py --run "$r"; done
+python scripts/figures.py --analysis results/overnight --runs runs/overnight --out figures
+```
 
 ## Running another design on the same task
 
