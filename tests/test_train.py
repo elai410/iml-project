@@ -135,3 +135,54 @@ def test_export_writes_every_split_with_consistent_fields(tmp_path):
     with gzip.open(tmp_path / "data" / "train.jsonl.gz", "rt") as f:
         train_rows = [json.loads(l) for l in f]
     assert len(train_rows) == 130 and max(r["depth"] for r in train_rows) <= 4 and max(r["n_ops"] for r in train_rows) <= 10
+
+
+def test_diagnostics_oracle_program_is_exact_and_sweep_matches_evaluation(tmp_path):
+    import subprocess
+    import sys
+    from pathlib import Path
+    repo = Path(__file__).resolve().parents[1]
+    common = ["--max_steps", "4", "--eval_every", "4", "--scale", "0.01", "--step_mults", "1,2", "--diag_n", "4",
+              "--splits", "A_in_range,D_deeper_longer,E_far"]
+    for arm in ("oracle", "vis"):
+        train.main(["--arm", arm, *common, "--out", str(tmp_path / arm)])
+        r = subprocess.run([sys.executable, str(repo / "scripts" / "diagnostics.py"), "--run", str(tmp_path / arm),
+                            "--program_splits", "A_in_range,E_far", "--sweep_splits", "D_deeper_longer",
+                            "--mults", "1,2"], capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout + r.stderr
+    with gzip.open(tmp_path / "oracle" / "diag_program.csv.gz", "rt") as f:
+        rows = [r for r in csv.DictReader(f) if r["height"] != "-1"]
+    assert rows and all(r["h0_left"] == "1" and r["h1_right"] == "1" for r in rows)
+    # executing at the chosen budget reproduces the run's own evaluation at that budget
+    summ = json.load(open(tmp_path / "vis" / "summary.json"))
+    sweep = list(csv.DictReader(open(tmp_path / "vis" / "diag_sweep.csv")))
+    base = int(sweep[0]["base_mult"])
+    at_base = [r for r in sweep if float(r["m"]) == base]
+    acc = sum(int(r["correct"]) for r in at_base) / sum(int(r["n"]) for r in at_base)
+    assert abs(acc - summ["splits"][f"D_deeper_longer@{base}T"]["acc"]) < 1e-3
+
+
+def test_figures_draw_from_a_tiny_grid(tmp_path):
+    import subprocess
+    import sys
+    from pathlib import Path
+    repo = Path(__file__).resolve().parents[1]
+    runs = tmp_path / "runs"
+    common = ["--max_steps", "3", "--eval_every", "3", "--scale", "0.01", "--step_mults", "1,2", "--diag_n", "4",
+              "--splits", "A_in_range,D_deeper_longer,E_far"]
+    for arm, extra in (("oracle", []), ("anchor_rel_given", ["--struct", "rel"]), ("anchor_none", [])):
+        a = arm.split("_")[0]
+        train.main(["--arm", a, *extra, *common, "--out", str(runs / f"{arm}_s0")])
+        subprocess.run([sys.executable, str(repo / "scripts" / "diagnostics.py"), "--run", str(runs / f"{arm}_s0"),
+                        "--program_splits", "A_in_range,D_deeper_longer,E_far", "--sweep_splits", "E_far",
+                        "--mults", "1,2"], check=True, capture_output=True)
+    cons = tmp_path / "c.json"
+    cons.write_text(json.dumps([{"id": "P1", "a": "anchor_rel_given", "b": "anchor_none", "split": "D_deeper_longer",
+                                 "metric": "acc"}]))
+    subprocess.run([sys.executable, str(repo / "scripts" / "analyze.py"), "--runs", str(runs), "--out",
+                    str(tmp_path / "res"), "--contrasts", str(cons), "--B", "20"], check=True, capture_output=True)
+    r = subprocess.run([sys.executable, str(repo / "scripts" / "figures.py"), "--analysis", str(tmp_path / "res"),
+                        "--runs", str(runs), "--out", str(tmp_path / "fig")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    for f in ("fig_depth.png", "fig_contrasts.png", "fig_mechanism.png"):
+        assert (tmp_path / "fig" / f).stat().st_size > 1000
