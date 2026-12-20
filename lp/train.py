@@ -92,6 +92,8 @@ def parse_args(argv=None):
     a.add_argument("--jitter", type=int, default=3, help="0..jitter random extra steps in training")
     a.add_argument("--train_depths", default="1,2,3,4")
     a.add_argument("--train_nmax", type=int, default=10)
+    a.add_argument("--train_pool", type=int, default=0,
+                   help="exploratory: train on a fixed pool of this many templates (x K operand sets each), 0 = fresh samples")
     a.add_argument("--curriculum", action="store_true", help="add a depth once training accuracy there passes 95%%")
     a.add_argument("--curriculum_patience", type=int, default=0,
                    help="if > 0, also add the next depth after this many steps at a stage, so no run stalls")
@@ -335,6 +337,23 @@ def final_eval(model, sets, args, out_dir, summary, mults, tag=""):
     return summary
 
 
+class PoolSampler:
+    """A fixed pool of training expressions, drawn once from the usual sampler (n_templates
+    templates with K operand sets each); batches resample whole templates from the pool,
+    keeping to the curriculum's depth limit. Exploratory: how much data a program needs."""
+
+    def __init__(self, base, n_templates: int, K: int, seed: int):
+        self.groups = [base.batch(1, K) for _ in range(n_templates)]
+        self.rng = random.Random(seed)
+
+    def batch(self, G: int, K: int, max_depth: int | None = None):
+        pool = [g for g in self.groups if max_depth is None or g[0].depth <= max_depth] or self.groups
+        out = []
+        for _ in range(G):
+            out += self.rng.choice(pool)
+        return out
+
+
 def main(argv=None):
     args = parse_args(argv)
     os.makedirs(args.out, exist_ok=True)
@@ -345,6 +364,8 @@ def main(argv=None):
     sets, exclude = build_eval_sets(args)
     sampler = D.TrainSampler(args.p, args.fmt, tuple(int(x) for x in args.train_depths.split(",")),
                              args.train_nmax, "uniform", exclude, seed=args.seed + 1)
+    if getattr(args, "train_pool", 0):
+        sampler = PoolSampler(sampler, args.train_pool, args.K, seed=args.seed + 3)
     model = model_from_args(args)
     if getattr(args, "init_from", ""):
         model.load_state_dict(torch.load(args.init_from, map_location="cpu", weights_only=True))
