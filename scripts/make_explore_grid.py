@@ -22,7 +22,8 @@ POST_BUILTIN = ["thr=-:-:thresh", "arg=-:-:argmax"]           # mask or shape pr
 POST_MLP = ["shallow_soft=-:shallow:soft", "mask_soft=deeper:-:soft", "shallow_arg=-:shallow:argmax"]
 POST = {"sopc": POST_SOP, "sopc_i2": POST_SOP, "sopc_learned_i2": POST_SOP, "sopc_noaux_i2": POST_SOP,
         "sopc_shallow_i2": POST_BUILTIN, "sopc_shallow": POST_BUILTIN, "sopc_deeper": POST_BUILTIN,
-        "sop_mlp": POST_MLP, "sop_mlp_i2": POST_MLP}
+        "sop_mlp": POST_MLP, "sop_mlp_i2": POST_MLP, "sopc_i2_d12": POST_SOP, "sopc_i2_d123": POST_SOP,
+        "sopc_learned_noaux_i2": POST_SOP}
 
 ARMS = {
     # final configurations (20 December, night): structure-only programs, circuit executor
@@ -33,6 +34,9 @@ ARMS = {
     "sopc_noaux_i2":     [*SOPC, "--coord", "given", "--sop_init", "-2", "--aux_w", "0"],
     "sop_mlp":           ["--arm", "sop", "--sop_attn", "geometric", "--struct", "rel", "--coord", "given"],
     "sop_mlp_i2":        ["--arm", "sop", "--sop_attn", "geometric", "--struct", "rel", "--coord", "given", "--sop_init", "-2"],
+    "sopc_i2_d12":       [*SOPC, "--coord", "given", "--sop_init", "-2", "--train_depths", "1,2"],
+    "sopc_i2_d123":      [*SOPC, "--coord", "given", "--sop_init", "-2", "--train_depths", "1,2,3"],
+    "sopc_learned_noaux_i2": [*SOPC, "--coord", "learned", "--sop_init", "-2", "--aux_w", "0"],
     # final configuration and its ablations (20 December, evening)
     "sopc_deeper":         [*SOPC, "--coord", "given", "--sop_mask", "deeper"],
     "sopc":                [*SOPC, "--coord", "given"],
