@@ -34,12 +34,12 @@ XPOS = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 12: 9.4, 16: 10.4}
 # arm -> (label, colour, marker, linestyle); colours colour-vision safe (Okabe-Ito based)
 ARMS = {
     "oracle": ("ORACLE (true parse)", "#000000", "D", (0, (4, 2))),
-    "vis_rel_given": ("VIS, depth-relative", "#0072B2", "^", "-"),
-    "anchor_rel_given": ("ANCHOR, depth-relative", "#D55E00", "o", "-"),
-    "loop_rel_given": ("LOOP, depth-relative", "#009E73", "s", "-"),
+    "vis_rel_given": ("VIS, relative", "#0072B2", "^", "-"),
+    "anchor_rel_given": ("ANCHOR, relative", "#D55E00", "o", "-"),
+    "loop_rel_given": ("LOOP, relative", "#009E73", "s", "-"),
     "anchor_rel_learned": ("ANCHOR, learned counter", "#CC79A7", "v", (0, (2, 1.5))),
     "anchor_abs": ("ANCHOR, absolute depth", "#7F7F7F", "P", "-"),
-    "anchor_none": ("ANCHOR, token offsets", "#B0B0B0", "X", "-"),
+    "anchor_none": ("ANCHOR, offsets only", "#B0B0B0", "X", "-"),
 }
 
 
@@ -55,8 +55,8 @@ def depth_table(by_depth: pd.DataFrame, metric: str = "acc") -> pd.DataFrame:
 
 def _depth_axis(ax):
     ax.axvspan(0.5, 4.5, color="#EDEDED", zorder=0, lw=0)
-    ax.text(2.5, 1.02, "training depths", ha="center", va="bottom", fontsize=plt.rcParams["legend.fontsize"],
-            color="#6B6B6B", transform=ax.get_xaxis_transform())
+    ax.text(2.5, 45, "training\ndepths", ha="center", va="center", fontsize=plt.rcParams["legend.fontsize"],
+            color="#6B6B6B")
     ax.axhline(100 * CHANCE, color="#6B6B6B", lw=0.8, ls=":", zorder=1)
     ax.set_xticks([XPOS[d] for d in XPOS])
     ax.set_xticklabels([str(d) for d in XPOS])
@@ -92,11 +92,11 @@ def draw_depth(by_depth: pd.DataFrame, arms=None, figsize=(6.5, 2.7),
         ax.set_title(title, loc="left")
     axes[0].set_ylabel("Accuracy (%)")
     axes[1].tick_params(labelleft=False)
-    axes[0].text(10.85, 100 * CHANCE + 1.5, "chance", ha="right", va="bottom", color="#6B6B6B",
+    axes[1].text(10.85, 100 * CHANCE + 1.5, "chance", ha="right", va="bottom", color="#6B6B6B",
                  fontsize=plt.rcParams["legend.fontsize"])
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.02), frameon=False,
-               handlelength=2.2, columnspacing=1.2)
+               handlelength=1.6, columnspacing=0.9)
     fig.subplots_adjust(bottom=0.36, wspace=0.06, top=0.86)
     return fig
 
@@ -107,17 +107,19 @@ CONTRAST_LABELS = {
     "P3": "P3  two-stage vs LOOP (both relative)",
     "P4": "P4  ANCHOR vs VIS (both relative)",
     "S1": "S1  learned vs given counter",
+    "S3": "S3  as P1, at most 10 operators",
     "S6": "S6  LOOP: relative vs token offsets",
 }
-# what each preregistered rule needs, in points of answer accuracy on Test D
-RULES = {"P1": ("min", 20), "P2": ("min", 20), "P3": ("min", 0), "P4": ("noninf", -5), "S1": ("equiv", 10)}
+# what each preregistered rule needs, in points of answer accuracy (Test D; S3 on Test C)
+RULES = {"P1": ("min", 20), "P2": ("min", 20), "P3": ("min", 0), "P4": ("noninf", -5), "S1": ("equiv", 10),
+         "S3": ("min", 0), "S6": ("min", 0)}
 
 
 def verdict(row) -> str:
     rule = RULES.get(row["id"])
     d, lo, hi = 100 * row["diff"], 100 * row["lo"], 100 * row["hi"]
     if rule is None:
-        return "exploratory"
+        return "secondary"
     kind, v = rule
     if kind == "min":
         ok = d >= v and (row.get("p_holm", np.nan) < 0.05 if row["id"].startswith("P") else lo > 0)
@@ -129,7 +131,7 @@ def verdict(row) -> str:
     return ""
 
 
-def draw_contrasts(con: pd.DataFrame, ids=("P1", "P2", "P3", "P4", "S1", "S6"), figsize=(6.5, 2.4),
+def draw_contrasts(con: pd.DataFrame, ids=("P1", "P2", "P3", "P4", "S1", "S3", "S6"), figsize=(6.5, 2.6),
                    title="Preregistered contrasts on depths 5 to 8"):
     con = con[con.id.isin(ids)].set_index("id").loc[[i for i in ids if i in set(con.id)]].reset_index()
     fig, ax = plt.subplots(figsize=figsize)
@@ -152,9 +154,10 @@ def draw_contrasts(con: pd.DataFrame, ids=("P1", "P2", "P3", "P4", "S1", "S6"), 
                 fontsize=plt.rcParams["legend.fontsize"], color="#6B6B6B")
     ax.set_yticks(y)
     ax.set_yticklabels([CONTRAST_LABELS.get(i, i) for i in con.id])
-    ax.set_xlabel("Difference in answer accuracy on depths 5 to 8 (points, 95% interval)")
+    ax.set_xlabel("Difference in answer accuracy, depths 5 to 8 (points, 95% interval)")
     ax.set_title(title, loc="left")
     ax.margins(y=0.12)
+    fig.subplots_adjust(left=0.37, right=0.80)
     lo_all = min(100 * con["lo"].min(), -12)
     hi_all = max(100 * con["hi"].max(), 22)
     ax.set_xlim(lo_all - 2, hi_all + 2)
