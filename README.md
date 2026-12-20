@@ -1,9 +1,11 @@
 # Latent programs for depth generalization
 
-Does routing that cannot read operand values extrapolate better? This repository trains
-looped Transformers on nested modular arithmetic (train on nesting depth 1 to 4, test
-on 5 to 16) and compares a compiler that never sees the executed operands with an
-otherwise identical one that does.
+Can a model that learns its own program extrapolate from shallow to deep nesting? This
+repository trains looped Transformers on nested modular arithmetic (train on nesting depth
+1 to 4, test on 5 to 16). A compiler that never sees the executed operands emits attention
+maps (the program), and an attention-free executor moves values along them. The main
+comparison is how the compiler routes: by token offsets, by an absolute nesting state, or
+by the difference in nesting level between tokens (depth-relative attention).
 
 Status: research code under active development. No result in this repository is final.
 
@@ -22,6 +24,10 @@ python -m pytest -q                 # about 2 seconds, no GPU and no data needed
 | `lp/data.py` | Trees with exact depth and size, uniform and no-absorption operand samplers, infix and postfix serialization, the evaluation splits, the training sampler, batching. |
 | `lp/models.py` | STD, LOOP, the two-stage compiler and executor (arms VIS, ANCHOR, BLIND), ORACLE. Softmax or nearest-match (geometric) attention. Static or per-step programs. |
 | `lp/train.py` | Trains one arm, selects a checkpoint on validation depth 5, evaluates every split at T and 2T steps, and writes per-expression and per-operator results plus routing diagnostics. |
+| `scripts/run_grid.py` | Runs a grid of training runs several at a time; resumable; packs `results.tar.gz`. |
+| `scripts/make_grids.py` | Writes `configs/overnight.json`, the grid of the preregistered comparison. |
+| `scripts/analyze.py` | Step-budget choice on validation, tables, the preregistered contrasts with a two-level bootstrap, `numbers.json`. |
+| `configs/contrasts.json` | The contrasts that `PREREGISTRATION.md` fixes. |
 | `scripts/dataset_stats.py` | How much of a deep expression can change its answer, under mod 10, mod 7, and the no-absorption sampler. |
 | `tests/` | Known-answer and invariance tests for the data and every model configuration. |
 
@@ -35,6 +41,14 @@ python -m pytest -q                 # about 2 seconds, no GPU and no data needed
 | `anchor` | the expression with random operands unrelated to the executed ones | `--anchor_mode fresh` (new digits per expression) or `shared` (one set per template) |
 | `blind` | the expression with operands masked | |
 | `oracle` | the true child pointers | executor only; upper bound for execution |
+
+Routing structure (compiler, pointer heads, and LOOP): `--struct none|abs|rel`. `abs` adds an
+embedding of each token's nesting level to its input. `rel` adds to every attention score a
+learned bias indexed by the clamped difference in nesting level between query and key, the
+direction, and the key's token type, so that shifting every level by a constant changes
+nothing. `--coord given` takes the level from bracket counts; `--coord learned` learns it as
+a running sum of one learned increment per token type. `--rand_pos M` trains and tests with
+random increasing positions from [0, M).
 
 Design switches: `--program static|per_step` (one set of maps reused at every executor
 step, or a new set per step), `--exec_codes none|compiler` (the executor receives only the
@@ -50,3 +64,15 @@ python -m lp.train --arm anchor --program static --exec_codes none --minutes 30 
 Every number in a report is recomputed from `per_item.csv.gz` and `per_node.csv.gz` in the
 run folders. Training on one CPU core at width 64 runs about 7 steps per second for the
 two-stage arms and about 19 for ORACLE (measured on a 2-core cloud machine, 17 December 2026).
+
+## The overnight grid and its analysis
+
+```
+python scripts/make_grids.py                                  # writes configs/overnight.json
+python scripts/run_grid.py --grid configs/overnight.json --out runs/overnight --jobs 4
+python scripts/analyze.py --runs runs/overnight --out results/overnight
+```
+
+`run_grid.py` skips finished runs, so the same command resumes after an interruption.
+`analyze.py` writes `analysis.md`, the tables behind it, and `numbers.json`.
+`PREREGISTRATION.md` fixes the endpoints and the decision rules before the grid runs.

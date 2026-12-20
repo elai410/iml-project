@@ -37,6 +37,12 @@ def parse_args(argv=None):
     a.add_argument("--family", default="softmax", choices=["softmax", "geometric"])
     a.add_argument("--program", default="static", choices=["static", "per_step"])
     a.add_argument("--exec_codes", default="none", choices=["none", "compiler"])
+    a.add_argument("--struct", default="none", choices=["none", "abs", "rel"],
+                   help="nesting structure in compiler/LOOP attention: none, absolute state, or depth-relative bias")
+    a.add_argument("--coord", default="given", choices=["given", "learned"],
+                   help="nesting coordinate: bracket count, or a learned counter over token types")
+    a.add_argument("--rand_pos", type=int, default=0,
+                   help="if > 0, train with random increasing positions drawn from [0, rand_pos) (Ruoss et al., 2023)")
     a.add_argument("--anchor_mode", default="fresh", choices=["fresh", "shared"])
     a.add_argument("--p", type=int, default=7)
     a.add_argument("--fmt", default="infix", choices=["infix", "postfix"])
@@ -55,6 +61,8 @@ def parse_args(argv=None):
     a.add_argument("--train_depths", default="1,2,3,4")
     a.add_argument("--train_nmax", type=int, default=10)
     a.add_argument("--curriculum", action="store_true", help="add a depth once training accuracy there passes 95%%")
+    a.add_argument("--curriculum_patience", type=int, default=0,
+                   help="if > 0, also add the next depth after this many steps at a stage, so no run stalls")
     a.add_argument("--max_steps", type=int, default=200000)
     a.add_argument("--minutes", type=float, default=0.0, help="wall-clock budget; 0 = no budget")
     a.add_argument("--eval_every", type=int, default=500)
@@ -68,6 +76,15 @@ def parse_args(argv=None):
     a.add_argument("--out", required=True)
     a.add_argument("--diag_n", type=int, default=400, help="expressions per split for routing diagnostics")
     return a.parse_args(argv)
+
+
+def add_positions(b, args, gen):
+    """Random increasing positions (Ruoss et al., 2023), in training and evaluation alike."""
+    if args.rand_pos:
+        B_, L_ = b["tok_exec"].shape
+        M = max(args.rand_pos, L_)
+        b["pos"] = torch.rand(B_, M, generator=gen).topk(L_, dim=-1).indices.sort(-1).values
+    return b
 
 
 def steps_for(batch, extra=None):
@@ -84,6 +101,23 @@ def loss_fn(out, batch, aux_w):
     return l_ans, l_ans.item(), 0.0
 
 
+def chunks_by_size(examples, batch_size, budget=128 * 64 * 64):
+    """Consecutive chunks of at most batch_size expressions whose size times the square of
+    their longest length stays under budget, so that long test expressions do not run out
+    of memory. Yields (start index, chunk)."""
+    start, chunk, longest = 0, [], 0
+    for i, ex in enumerate(examples):
+        L = len(ex.tokens) + 1
+        m = max(longest, L)
+        if chunk and (len(chunk) >= batch_size or (len(chunk) + 1) * m * m > budget):
+            yield start, chunk
+            start, chunk, m = i, [], L
+        chunk.append(ex)
+        longest = m
+    if chunk:
+        yield start, chunk
+
+
 @torch.no_grad()
 def evaluate_split(model, examples, args, mult=1, batch_size=128, gen_seed=0, comp_override=None):
     """Per-expression and per-node results. comp_override: "anchor" feeds the compiler a
@@ -91,9 +125,8 @@ def evaluate_split(model, examples, args, mult=1, batch_size=128, gen_seed=0, co
     model.eval()
     gen = torch.Generator().manual_seed(gen_seed)
     items, nodes = [], []
-    for s in range(0, len(examples), batch_size):
-        chunk = examples[s:s + batch_size]
-        b = D.collate(chunk, args.p, args.anchor_mode, gen, args.fmt)
+    for s, chunk in chunks_by_size(examples, batch_size):
+        b = add_positions(D.collate(chunk, args.p, args.anchor_mode, gen, args.fmt), args, gen)
         steps = steps_for(b) * mult
         kw = {}
         if comp_override == "anchor":
@@ -135,7 +168,7 @@ def routing_diagnostics(model, examples, args, gen_seed=0):
     tv_sum, tv_n = 0.0, 0
     for s in range(0, len(exs), 64):
         chunk = exs[s:s + 64]
-        b = D.collate(chunk, args.p, args.anchor_mode, gen, args.fmt)
+        b = add_positions(D.collate(chunk, args.p, args.anchor_mode, gen, args.fmt), args, gen)
         steps = steps_for(b)
         digit = b["tok_exec"] >= D.DIGIT0
         resampled = torch.where(digit, D.DIGIT0 + torch.randint(0, args.p, digit.shape, generator=gen), b["tok_exec"])
@@ -215,7 +248,7 @@ def main(argv=None):
     sampler = D.TrainSampler(args.p, args.fmt, tuple(int(x) for x in args.train_depths.split(",")),
                              args.train_nmax, "uniform", exclude, seed=args.seed + 1)
     model = build_model(args.arm, args.p, args.D, args.H, args.family, args.program, args.exec_codes,
-                        args.Hp, args.std_layers, args.loop_mult)
+                        args.Hp, args.std_layers, args.loop_mult, args.struct, args.coord, args.fmt)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.wd)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / args.warmup))
     gen = torch.Generator().manual_seed(args.seed + 2)
@@ -223,6 +256,7 @@ def main(argv=None):
     json.dump(cfg, open(os.path.join(args.out, "config.json"), "w"), indent=1)
 
     max_depth = 1 if args.curriculum else None
+    stage_start, stages = 0, []
     recent = defaultdict(list)
     log_rows, best, best_state = [], -1.0, None
     t0 = time.time()
@@ -231,7 +265,7 @@ def main(argv=None):
         if args.minutes and time.time() - t0 > 60 * args.minutes:
             break
         exs = sampler.batch(args.G, args.K, max_depth)
-        b = D.collate(exs, args.p, args.anchor_mode, gen, args.fmt)
+        b = add_positions(D.collate(exs, args.p, args.anchor_mode, gen, args.fmt), args, gen)
         extra = torch.randint(0, args.jitter + 1, (len(exs),), generator=gen) if args.jitter else None
         out = model(b, steps_for(b, extra))
         loss, l_ans, l_aux = loss_fn(out, b, args.aux_w)
@@ -245,10 +279,14 @@ def main(argv=None):
         for d in b["depth"].unique().tolist():
             sel = b["depth"] == d
             recent[d] = (recent[d] + corr[sel].float().tolist())[-512:]
-        if args.curriculum and max_depth is not None:
+        if args.curriculum and max_depth is not None and max_depth < max(sampler.depths):
             top = max_depth
-            if len(recent[top]) >= 256 and sum(recent[top]) / len(recent[top]) > 0.95:
-                max_depth = min(top + 1, max(sampler.depths))
+            passed = len(recent[top]) >= 256 and sum(recent[top]) / len(recent[top]) > 0.95
+            timed_out = args.curriculum_patience and step - stage_start >= args.curriculum_patience
+            if passed or timed_out:
+                max_depth = top + 1
+                stages.append({"step": step, "depth": max_depth, "reason": "passed" if passed else "patience"})
+                stage_start = step
         if step % args.eval_every == 0:
             best, best_state = validate(model, sets, args, step, t0, loss, l_ans, l_aux, recent,
                                         log_rows, best, best_state)
@@ -266,7 +304,7 @@ def main(argv=None):
         w.writerows(log_rows)
 
     summary = {"steps": step, "train_seconds": round(train_sec, 1), "steps_per_sec": round(step / max(train_sec, 1e-9), 2),
-               "n_params": n_params(model), "selected_val_score": best, "splits": {}}
+               "n_params": n_params(model), "selected_val_score": best, "curriculum": stages, "splits": {}}
     mults = [int(m) for m in args.step_mults.split(",")]
     with gzip.open(os.path.join(args.out, "per_item.csv.gz"), "wt", newline="") as fi, \
             gzip.open(os.path.join(args.out, "per_node.csv.gz"), "wt", newline="") as fn:

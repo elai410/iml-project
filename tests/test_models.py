@@ -4,7 +4,7 @@ import pytest
 import torch
 
 from lp import data as D
-from lp.models import build_model, geometric_weights, TwoStage
+from lp.models import build_model, geometric_weights, TwoStage, StructBias, Structure, nesting_level, token_types
 
 P = 7
 CONFIGS = [
@@ -18,12 +18,19 @@ CONFIGS = [
     ("blind", "softmax", "per_step", "none"),
     ("blind", "geometric", "static", "compiler"),
     ("oracle", "softmax", "static", "none"),
+    ("anchor", "softmax", "static", "none", "rel", "given"),
+    ("vis", "softmax", "static", "none", "rel", "learned"),
+    ("blind", "softmax", "per_step", "compiler", "rel", "given"),
+    ("anchor", "geometric", "static", "none", "rel", "learned"),
+    ("anchor", "softmax", "static", "none", "abs", "given"),
+    ("loop", "softmax", "static", "none", "rel", "given"),
+    ("loop", "softmax", "static", "none", "abs", "learned"),
 ]
 
 
-def make(arm, family, program, codes, seed=0):
+def make(arm, family, program, codes, struct="none", coord="given", seed=0):
     torch.manual_seed(seed)
-    return build_model(arm, P, 32, 4, family, program, codes, std_layers=3).eval()
+    return build_model(arm, P, 32, 4, family, program, codes, std_layers=3, struct=struct, coord=coord).eval()
 
 
 def examples(depths, seed=0):
@@ -73,10 +80,11 @@ def test_padding_and_extra_steps_do_not_change_an_example(cfg):
     assert torch.allclose(o_both["aux"][0, :L], o_alone["aux"][0], atol=1e-4)
 
 
-@pytest.mark.parametrize("family", ["softmax", "geometric"])
-def test_blind_and_anchor_programs_do_not_see_executed_operands(family):
+@pytest.mark.parametrize("family,struct,coord", [("softmax", "none", "given"), ("geometric", "none", "given"),
+                                                  ("softmax", "rel", "given"), ("softmax", "rel", "learned")])
+def test_blind_and_anchor_programs_do_not_see_executed_operands(family, struct, coord):
     for arm in ("blind", "anchor"):
-        m = make(arm, family, "static", "none")
+        m = make(arm, family, "static", "none", struct, coord)
         ex = examples([4], seed=2)[0]
         gen = torch.Generator().manual_seed(0)
         b1 = D.collate([ex], P, "fresh", gen)
@@ -125,3 +133,56 @@ def test_oracle_maps_are_the_true_pointers():
     A = m.oracle_maps(b)
     assert torch.equal(A[0, 0].argmax(-1), b["ptr_left"][0])
     assert torch.equal(A[0, 1].argmax(-1), b["ptr_right"][0])
+
+
+def test_nesting_level_and_types():
+    ex = examples([2], seed=6)[0]
+    toks = torch.tensor([ex.tokens])
+    c = nesting_level(toks)[0].tolist()
+    types = token_types(toks)[0].tolist()
+    # brackets and the operator of a node share its level; its children sit one deeper
+    for (opos, val, h, lev, lpos, rpos) in ex.nodes:
+        assert c[opos] == lev + 1
+        for child in (lpos, rpos):
+            if types[child] == 4:
+                assert c[child] == c[opos] + 1
+            else:
+                assert c[child] == c[opos]
+    assert c[0] == 0 and types[0] == 1
+
+
+def test_struct_bias_is_invariant_to_depth_shifts():
+    torch.manual_seed(0)
+    sb = StructBias(3, K=3)
+    torch.nn.init.normal_(sb.table)
+    toks = torch.tensor([examples([3], seed=7)[0].tokens])
+    c, types = nesting_level(toks), token_types(toks)
+    assert torch.allclose(sb(c, types), sb(c + 5.0, types))
+    # integer levels read table entries exactly
+    b = sb(c, types)
+    i, j = 3, 5
+    d = int((c[0, j] - c[0, i]).clamp(-3, 3)) + 3
+    direction = 0 if j < i else (1 if j == i else 2)
+    assert torch.allclose(b[0, :, i, j], sb.table[:, direction, d, types[0, j]])
+
+
+def test_structure_never_depends_on_operand_values():
+    ex = examples([4], seed=8)[0]
+    b = D.collate([ex], P)
+    for coord in ("given", "learned"):
+        st = Structure("rel", coord)
+        t1, c1 = st(b["tok_exec"])
+        t2, c2 = st(b["tok_blind"])
+        t3, c3 = st(b["tok_anchor"])
+        assert torch.equal(t1, t2) and torch.equal(t1, t3)
+        assert torch.allclose(c1, c2) and torch.allclose(c1, c3)
+
+
+def test_randomized_positions_run_and_keep_padding_masked():
+    m = make("anchor", "softmax", "static", "none", "rel", "learned").train()
+    exs = examples([1, 2, 3], seed=9)
+    b = D.collate(exs, P)
+    B_, L_ = b["tok_exec"].shape
+    b["pos"] = torch.rand(B_, 128).topk(L_, dim=-1).indices.sort(-1).values
+    out = m(b, b["depth"] + 2)
+    assert out["ans"].shape == (B_, P) and torch.isfinite(out["ans"]).all()
