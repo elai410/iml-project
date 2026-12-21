@@ -1,0 +1,135 @@
+# What the results support
+
+Each claim names its evidence: a section of `FINDINGS.md` (generated from the files) or a file. The
+status says how strong the evidence is. This file holds no numbers of its own, so it cannot drift from
+the data; if a table in `FINDINGS.md` changes, check the claims that point to it. Exploratory claims
+were checked against every row they cover on 20 December, evening; E5's ablations were still running.
+
+Status labels: **confirmatory** (preregistered test), **exploratory, seeds** (several seeds, test
+splits, designed after E1), **exploratory, pilot** (one seed, dev or far splits), **open**.
+
+## Confirmatory (E1)
+
+**C1. Depth-relative routing beats token-offset routing and absolute nesting state on Test D, but by
+less than the preregistered size.** In the two-stage ANCHOR model, `anchor_rel_given` exceeds
+`anchor_none` (P1) and `anchor_abs` (P2) with Holm-significant differences whose intervals exclude
+zero, below the preregistered +20 points. By the preregistered rule, P1 and P2 are not supported; the
+direction is the predicted one. The sensitivity analysis agrees.
+Evidence: `FINDINGS.md` 2.2 and 2.4. Status: confirmatory.
+
+**C2. A separate value-blind compiler does not beat one looped Transformer with the same bias.**
+P3's interval includes zero. Evidence: 2.2. Status: confirmatory (not supported).
+
+**C3. Hiding operand values from the compiler costs accuracy.** P4's non-inferiority test fails: the
+value-visible compiler (`vis_rel_given`) is ahead of `anchor_rel_given`. Evidence: 2.2. Status:
+confirmatory (not supported).
+
+**C4. Execution is not what limits E1.** ORACLE, the executor given the true parse, answers nearly all
+of Test D at depth 8 and of Test E at 2T, above the preregistered 90% bar. Evidence: 2.5. Status:
+confirmatory check.
+
+**C5. Secondary results (uncorrected).** The relative bias also helps LOOP on Test D (S6) and helps
+ANCHOR on Test C (S3), but not on Test E (S4) or Test B (S7). The learned counter is worse than the
+bracket count and not equivalent to it (S1). Passing the compiler's states to the executor helps VIS
+(S8). Evidence: 2.3. Status: secondary, uncorrected.
+
+**C6. Every E1 arm except ORACLE is close to chance at depths 12 and 16** (Test E). Evidence: 2.1, column E far, against chance in section 1. Status: descriptive, E1.
+
+## Exploratory, with seeds on the test splits (E5, E6)
+
+**X1. A program built from token types and relative nesting alone extrapolates exactly when it is read
+as a discrete rule under a monotone prior.** The structure-only pointer with the circuit executor and
+the bracket count, read as threshold programs under the shallow prior (applied after training or built
+into training) or the nesting mask, answers every expression of every test split and both dev splits,
+depths 12 and 16 included, for every seed of every such configuration in E5: `sopc_i2_j0`,
+`sopc_j0`, `sopc_i2_j3` (E1's step jitter), `sopc_noaux_i2_j0`, `sopc_shallow_i2_j0`,
+`sopc_deeper_j0`. Evidence: 3.1, and the per-seed values in
+`shared/eddy/E5_exploratory_grid/analysis_partial/arms.csv`. Status: exploratory, seeds.
+
+**X2. Training on depths 1 to 2 is enough for X1.** The same configuration trained only on depths 1 to
+2, or 1 to 3, under the shallow prior or the mask with threshold programs, answers every expression of
+every split, for all three seeds. Evidence: 3.2. Status: exploratory, seeds.
+
+**X3. Soft programs do not extrapolate.** Read as trained (soft programs), every E5 configuration is
+near chance on Test E. Adding the shallow prior to soft programs helps some configurations but leaves
+every one short of the threshold-program result. The discrete reading is necessary. Evidence: 3.1 (variants `base` and `shallow_soft`). Status: exploratory,
+seeds.
+
+**X4. Without a prior, threshold programs are unreliable.** For `sopc_i2_j0` one seed of three is exact
+on Test E and the others are not, and neither seed of the jitter-3 pair is; `sopc_j0` (table starting
+at 0) fails far out; `sopc_noaux_i2_j0` (no subexpression loss) is exact for both seeds. The prior or the mask is what makes the result hold
+for every seed. Evidence: 3.1 (variant `thr`) and the per-seed values in `arms.csv`. Status:
+exploratory, seeds.
+
+**X5. Argmax programs are less robust far out than threshold programs.** Evidence: 3.1 (variant `arg`
+of `sopc_deeper_j0` and `sopc_shallow_i2_j0`). Status: exploratory, seeds.
+
+**X6. A learned counter trained with the subexpression loss does not work in this configuration.**
+`sopc_learned_i2_j0` stays far below the bracket-count runs on the out-of-range splits under every
+variant. Evidence: 3.1. Status:
+exploratory, seeds.
+
+## Exploratory pilots (E2: one seed, dev and far splits)
+
+**P-1. Under the prior, the learned program is the parse rule, and the operator tables are modulo-7
+arithmetic.** For every run checked whose table starts at -2 and that trained on fresh samples (E2
+`sop_circ_init-2_s0`; E5 `sopc_i2_j0`, three seeds; E6 `sopc_i2_d123_j0`, three seeds, and
+`sopc_i2_d12_j0_s0`), the thresholded table under the shallow prior equals the parse rule of fully
+parenthesized infix in every entry, and every operator-table cell equals arithmetic. Two of these runs
+use the second head for the left child, with the subtraction table transposed to match: the same
+program with the heads' roles exchanged. Without the prior each run differs in a few entries. Runs
+whose table starts at 0 leave many entries at exactly p = 1/2, which the check counts as differences,
+although their threshold programs under the prior are exact on every split. Evidence: 3.4; 3.1 and 3.3
+for accuracy. Status: exploratory (pilot and seeds).
+
+**P-2. Why the prior is needed.** The correct program meets relations at depths 8 to 32 that it never
+meets in training, many more when training stops at depth 3. Even with the table starting at -2, the
+pilot's table would wrongly match one of them without a prior; with the shallow prior it matches none.
+Evidence: 3.5. Status: exploratory, pilot.
+
+**P-3. The same model extrapolates to depth 32.** Under the prior or the mask, threshold programs stay
+exact or near exact at depths 16, 24 and 32 for every pilot run with the circuit executor and the
+bracket count, except the run trained on 200 expressions (P-6). Evidence: 3.3 and the source file for
+depths 16 and 24. Status: exploratory, pilot.
+
+**P-4. A learned counter trained on answers only counts brackets with the opposite sign and
+extrapolates when read without a prior or with the root prior; the shallow prior and the mask, which
+assume the bracket count's sign, break it.** Evidence: 3.3 (`sop_circ_init-2_learned_noaux_s0`), 3.4
+(orientation). Status: exploratory, pilot (one seed).
+
+**P-5. The MLP executor needs discrete training.** Structure-only programs trained soft with the MLP
+executor fail far out under every variant. The same model fine-tuned with discrete programs
+(straight-through) and read under the prior comes close to exact at depth 12 and stays high at depth
+32. Evidence: 3.3 (`sop_geo_given_s0`, `sop_geo_given_j0_s0`; `sop_geo_given_j0_st_ft_s0`,
+`sop_geo_given_j0_st_ft5_s0`). Status: exploratory, pilot; E5's `sop_mlp_i2` tests the soft-trained
+case with seeds.
+
+**P-6. Too little data breaks it.** With a fixed pool of 25 templates (200 expressions) the prior does
+not rescue the run; with 100 templates (800 expressions) it does. Evidence: 3.3 and 3.4
+(`sop_circ_init-2_pool25_s0`, `sop_circ_init-2_pool100_s0`). Status: exploratory, pilot.
+
+**P-7. Content routing with the circuit executor does not extrapolate.** The VIS compiler (routing
+that reads content, depth-relative bias) with the circuit executor is near chance at depth 12 on the dev
+split. Evidence: 3.3 (`vis_rel_given_j0_circuit_s0`). Status: exploratory, pilot; E5's `visc` tests it
+with seeds.
+
+## What these results do not show
+
+- The structure-only program cannot read content by construction, and the bracket count, the shape
+  prior and the mask encode knowledge of the grammar (children sit inside their operator's brackets).
+  X1 to X6 show that routing restricted to relative nesting, with these priors, learns the exact parse
+  rule from shallow data and executes it at any depth tested. They do not show that a general
+  Transformer discovers it.
+- The test-time variants are interventions after training, chosen on dev splits (E2) before E5 and E6
+  read the test splits. A writeup should say so where it reports them.
+- The circuit executor's structure (combine two children through a table) is itself a strong prior.
+- Exploratory results are not preregistered; their intervals are not adjusted for the number of
+  variants tried.
+- E5 is partial: the content-routing ablation with the circuit executor (`visc`), the MLP-executor
+  ablation (`sop_mlp_i2`) and ORACLE with the circuit (`oraclec`) are pending.
+
+## Open
+
+- **O1. The framing.** D-26 proposed a framing from E1 alone; X1 to X6 change what the paper can say.
+  For Eddy and Helen.
+- **O2. Helen's design.** Whether a second architecture with relative state supports the hypothesis.

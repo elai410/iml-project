@@ -7,14 +7,29 @@ maps (the program), and an attention-free executor moves values along them. The 
 comparison is how the compiler routes: by token offsets, by an absolute nesting state, or
 by the difference in nesting level between tokens (depth-relative attention).
 
-Status: research code under active development. No result in this repository is final.
+Two researchers share this repository: Eddy Lai and Helen. Results live in `shared/` (one folder per
+result set, each with a write-up), documents for the paper in `docs/`, and notes for AI agents in
+`CLAUDE.md`. Start with `docs/STATUS.md`.
+
+Status, 20 December 2026: the preregistered grid (E1) is complete and analysed. The exploratory sets
+E2 to E6 are labelled as exploratory; E5 is still running.
+
+| Read | For |
+| --- | --- |
+| `docs/STATUS.md` | where things stand and what is left |
+| `docs/CONTEXT.md` | the question, task, data, models and protocol |
+| `docs/EXPERIMENTS.md` | every result set and how they differ |
+| `docs/FINDINGS.md` | the numbers, generated from the result files |
+| `docs/CLAIMS.md` | what the numbers support |
+| `shared/README.md` | result folders and file formats |
+| `CLAUDE.md` | notes for AI agents working here |
 
 ## Setup
 
 ```
 python -m venv .venv && source .venv/bin/activate
-pip install torch pytest            # CPU wheels are enough for width 64
-python -m pytest -q                 # about 2 seconds, no GPU and no data needed
+pip install torch numpy pandas matplotlib tabulate pytest   # CPU wheels are enough for width 64
+python -m pytest -q                 # no GPU and no data needed
 ```
 
 ## What each file does
@@ -32,6 +47,12 @@ python -m pytest -q                 # about 2 seconds, no GPU and no data needed
 | `scripts/diagnostics.py` | Exploratory, per run: where each two-stage map points against the true parse (`diag_program.csv.gz`) and accuracy against executor steps from 0.75T to 4T (`diag_sweep.csv`). |
 | `scripts/routing_repair.py` | Exploratory, per two-stage run: the run's own executor given the true parse in its own head order, at its budget and at 4T (`diag_repair.csv`). |
 | `scripts/figures.py` | The write-up's figures from the analysis outputs and the diagnostics. |
+| `scripts/make_explore_grid.py`, `scripts/train_then_eval.py` | Exploratory grids: arm definitions, and training followed by test-time variants. |
+| `scripts/evaluate.py` | A trained run under a test-time variant: nesting mask, shape prior, threshold or argmax programs. |
+| `scripts/analyze_explore.py` | Analysis of an exploratory grid, every run under every variant. |
+| `scripts/read_rule.py`, `scripts/unseen_relations.py`, `scripts/eval_far.py`, `scripts/dev_checks.py` | Exploratory checks: the learned program read as a rule; relations met only out of range; depths 16 to 32; variants on the dev splits. |
+| `scripts/index_results.py` | Index of every shared result set: run settings and commands, checksums, `shared/RESULTS_INDEX.csv`. |
+| `scripts/findings.py` | `docs/FINDINGS.md`, every number read from the result files. |
 | `configs/contrasts.json` | The contrasts that `PREREGISTRATION.md` fixes. |
 | `scripts/dataset_stats.py` | How much of a deep expression can change its answer, under mod 10, mod 7, and the no-absorption sampler. |
 | `tests/` | Known-answer and invariance tests for the data and every model configuration. |
@@ -46,6 +67,7 @@ python -m pytest -q                 # about 2 seconds, no GPU and no data needed
 | `anchor` | the expression with random operands unrelated to the executed ones | `--anchor_mode fresh` (new digits per expression) or `shared` (one set per template) |
 | `blind` | the expression with operands masked | |
 | `oracle` | the true child pointers | executor only; upper bound for execution |
+| `sop` | token types and nesting levels only (a lookup table) | exploratory structure-only program; `--executor circuit` for the circuit executor |
 
 Routing structure (compiler, pointer heads, and LOOP): `--struct none|abs|rel`. `abs` adds an
 embedding of each token's nesting level to its input. `rel` adds to every attention score a
@@ -99,16 +121,38 @@ for r in runs/overnight/anchor_* runs/overnight/vis_*; do python scripts/routing
 python scripts/figures.py --analysis results/overnight --runs runs/overnight --out figures
 ```
 
+## The exploratory round
+
+```
+python scripts/make_explore_grid.py --minutes 150 --plan sopc_i2:0-2,sopc:0-2 --out configs/explore.json
+python scripts/run_grid.py --grid configs/explore.json --out runs/explore --jobs 4
+python scripts/analyze_explore.py --runs runs/explore --out results/explore
+python scripts/evaluate.py --run runs/explore/sopc_i2_j0_s0 --mults 1,2 --shape shallow --disc thresh --tag shallow_thr
+python scripts/read_rule.py --run runs/explore/sopc_i2_j0_s0 --shape shallow
+python scripts/eval_far.py --run runs/explore/sopc_i2_j0_s0 --variant shallow_thr=-:shallow:thresh
+```
+
+Each exploratory set's `EXPERIMENT.md` in `shared/eddy/` gives the plan it ran.
+
+## Shared results
+
+```
+python scripts/index_results.py      # run_settings.csv and MANIFEST.sha256 per set, shared/RESULTS_INDEX.csv
+python scripts/findings.py           # docs/FINDINGS.md
+```
+
 ## Running another design on the same task
 
 ```
 python scripts/export_data.py --out data             # data/splits/*.jsonl and data/train.jsonl.gz (1,000,000 expressions)
 # train any model on data/train.jsonl.gz; choose checkpoints on data/splits/val.jsonl only
 # write preds.csv with columns split,idx,pred for every line of every file in data/splits/
-python scripts/score_predictions.py --pred preds.csv --name mydesign_s0 --out runs/partner \
+python scripts/score_predictions.py --pred preds.csv --name mydesign_s0 --out shared/helen/H1_mydesign/runs \
     --n_params 150000 --train_examples 1280000 --notes "what the model is"
-python scripts/analyze.py --runs runs/partner --out results/partner
+python scripts/analyze.py --runs shared/helen/H1_mydesign/runs --out shared/helen/H1_mydesign/analysis
 ```
+
+`shared/helen/README.md` has the details.
 
 `score_predictions.py` rebuilds the test sets from `lp/data.py` and checks every row against
 them, so predictions on the wrong expressions stop with a message. Its run folders can sit

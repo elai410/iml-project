@@ -1,0 +1,26 @@
+# Decisions
+
+The choices that shaped what was run and how the results can be read, newest first. IDs follow Eddy's
+research journal, so gaps are decisions that did not affect the shared results. "Proposed by Claude"
+means Eddy's AI assistant proposed it while working for Eddy; "in effect" means the work was done
+that way. Add Helen's decisions here too, with any ID scheme that avoids collisions (for example
+`HD-1`).
+
+| ID | Decision | Why | Proposed by, when | Status |
+| --- | --- | --- | --- | --- |
+| D-33 | Shared repository: Eddy's results in `shared/eddy/` with a write-up per set, Helen's in `shared/helen/`, agent notes in `CLAUDE.md`, shared documents in `docs/`. Helen and her agents may change anything. | Eddy asked for a repository both researchers and their agents can pull from to write the paper, with every result annotated and context for Helen's agents | Eddy, 20 Dec 20:11 to 20:31 ET | in effect |
+| D-31 | Exploratory overnight grid E5: 21 runs, four at a time, E1's protocol without step jitter except one pair with jitter 3, a 150-minute cap, every run evaluated on every split under its test-time variants; three seeds for the two main configurations, two for each ablation, one ORACLE with the circuit executor | seeds and the reserved test splits for the exploratory claims; the jitter pair checks the result under E1's jitter | Claude, 20 Dec 17:46 ET | in effect (running) |
+| D-30 | Exploratory configuration: structure-only programs, the circuit executor, a monotone prior on the depth-difference axis (a shallower key is never more compatible), threshold programs; the nesting mask as the strong-prior comparison; ablations remove the prior, swap the executor, swap the routing for the content compiler, learn the counter, drop the subexpression loss | chosen on the dev splits in E2, one seed each | Claude, 20 Dec 17:45 ET | in effect |
+| D-29 | Exploratory choices use validation and the two dev splits (depths 8 and 12, their own seed); the test splits are read only by the final exploratory grids | many variants were compared; choosing among them on test splits would make the final numbers optimistic | Claude, 20 Dec | in effect |
+| D-28 | Exploratory round after the preregistered analysis: try many tests and architectures, iterate, abandon dead ends | Eddy's direction; every result of the round is labelled exploratory | Eddy, 20 Dec 15:13 and 16:55 ET | in effect |
+| D-27 | Run the Neural Data Router style looped baseline (nearest-match attention and copy gate) with and without the relative bias as extra arms | the comparison a reviewer would ask for first | Claude, 20 Dec | proposed, not run |
+| D-26 | Framing from E1: reading nesting depth relatively is what transfers to new depths; value-blind routing and a separate compiler do not help; what still fails far out is computing subtrees taller than any seen in training, while an executor given the true parse handles depth 16 | E1's contrasts, secondary contrasts and diagnostics | Claude, 20 Dec 12:15 ET | open: for Eddy and Helen to decide, now that E5, E6 and Helen's results exist |
+| D-24 | Outside designs join through the data export and scored predictions, reported as additional arms outside the preregistration | lets Helen test the same claim with her own architecture on the same data and scoring | Claude, 20 Dec | in effect |
+| D-23 | Checkpoint and executor step budget (T or 2T) chosen per run on validation depth 5 alone | no test depth chooses anything | Claude, 20 Dec | in effect |
+| D-22 | Preregistered contrasts P1 to P4 (Holm-adjusted) and S1 to S8; primary endpoint answer accuracy on Test D; analysis of every run finished at 12:00 ET Sunday | fixed in `PREREGISTRATION.md` before any confirmatory run | Claude, 20 Dec | in effect |
+| D-21 | E1 budget: 20,000 updates or 90 minutes on one CPU core; curriculum that also advances after 3,000 steps at a stage; evaluation scale 0.25; runs in three tiers | the Mac's speed; pilots stalled at depth 3 under the 95% rule alone; tiers protect the core comparison if the grid is cut short | Claude, 20 Dec | in effect |
+| D-20 | Routing structure is the main question: depth-relative attention in the compiler, the pointer heads and LOOP, with a given and a learned counter, against an absolute-state control and token-offset routing | the difference in nesting between an operator and its children is the same at every depth, while absolute depths past 4 are unseen | Claude, 19 Dec | in effect |
+| D-16 | Static program: one set of maps reused at every executor step; per-step maps only as an ablation | same format as ORACLE; fixed wiring makes extra steps safe | Claude, 17 Dec | in effect |
+| D-15 | The compiler reaches the executor only through its maps; the executor reads the true tokens itself (`--exec_codes none`) | otherwise VIS's state channel can carry values and results, and VIS against ANCHOR would not isolate routing | Claude, 17 Dec | in effect |
+| D-13 | AI does not draft, edit or rephrase the main text; AI does research, code, experiments, analysis, figures and supplement material | the course's rule on AI | Claude, 17 Dec | in effect |
+| D-5 | ANCHOR draws fresh random digits for every operand set | gives ANCHOR exactly VIS's batch structure | Claude, 17 Dec | in effect |
