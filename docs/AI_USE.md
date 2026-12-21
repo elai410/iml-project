@@ -19,6 +19,9 @@ The course allows AI everywhere except in writing the main text.
 - Ran the analyses, made the figures, and wrote the documentation in this repository, including
   `CLAUDE.md`, the documents in `docs/` and each set's `EXPERIMENT.md`.
 - Kept a research journal for Eddy and summarized results for him.
+- Prepared a fact sheet for the writeup (the results, methods and data, section by section, as
+  reference prose kept outside this repository), which Eddy and Helen read before writing the main
+  text in their own words.
 
 **What Eddy did:** the project idea and proposal; the goals and the direction of the work, including
 the decision to run a broad exploratory round (D-28); approval of decisions; his computer ran the

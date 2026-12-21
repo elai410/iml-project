@@ -6,6 +6,19 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
 
 ---
 
+### 2026-12-20, 21:45 ET: Writeup materials cover E1 and Helen's runs; numbers checked (Eddy; Claude did the work)
+
+- "The run from last night" read as E1, which ran overnight from 00:17 ET on 20 December (D-35, proposed).
+  Helen's repository has STT results and no HSTT results; Eddy was asked whether "HSTT" meant STT.
+- Helen's results recomputed from her result files (`results/arith*/*.json` in her repository): token and
+  whole-value accuracy by length match her README. Two statements in an earlier message to Eddy were
+  corrected: on + and - only, STT leads plain recurrence up to length 127 and ties at 255; STT's lead over
+  her Transformer with multiplication at length 255 is 24.7 points.
+- A fact sheet for the main text, in article-style prose, was prepared for Eddy as reference notes outside
+  this repository; it covers E1 and Helen's runs only (`docs/AI_USE.md` updated).
+- Open: HSTT; whether the breakdown of Helen's accuracy by bracket depth may be used (her agreement
+  needed); which exploratory results, if any, go in.
+
 ### 2026-12-20, 21:36 ET: E5 complete; writeup scope; Helen's repository (Eddy; Claude did the work)
 
 - E5 finished (all 21 runs) by about 20:40 ET; copied from the Mac with paths rewritten, logs, the
