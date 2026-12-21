@@ -1,6 +1,6 @@
 # Status
 
-Updated Monday 21 December 2026, 00:52 ET. Keep this page short and current; history goes in
+Updated Monday 21 December 2026, 06:55 ET. Keep this page short and current; history goes in
 `JOURNAL.md`.
 
 ## Where the results stand
@@ -11,7 +11,7 @@ Updated Monday 21 December 2026, 00:52 ET. Keep this page short and current; his
 | E2, cloud pilots | complete | `dev_checks.csv`, rule checks, unseen relations |
 | E3, Mac pilots | complete | per-run summaries |
 | E4, reference runs without jitter | complete | per-run summaries |
-| E5, exploratory grid | complete (all 21 runs) | `analysis/`, rule checks, far depths, ORACLE's hardened tables |
+| E5, exploratory grid | complete (all 21 runs) | `analysis/`, rule checks, far depths, ORACLE's hardened tables, unseen relations, learned-counter runs under the root-oriented prior, `figures/fig_explore_depth.png` |
 | E6, training-depth grid | complete | `analysis/` |
 | E7, preregistered replication | complete: H1 to H6 each supported, 5 of 5 | `analysis/` (verdicts), `docs/FINDINGS.md` section 4 |
 | Helen's runs | her repository github.com/SavagePancake/stt-nested-arithmetic (STT, Transformer, recurrence only, LSTM; mod 5, length generalization); not yet in `shared/helen/` | her README and run files |
@@ -26,7 +26,10 @@ Updated Monday 21 December 2026, 00:52 ET. Keep this page short and current; his
 - [x] Writeup scope (Eddy, 21:31 and 21:53): both experiments, Helen's prioritized (D-37); Eddy's side
   is E1, the overnight grid (D-35). Exploratory results go in only if meaningful and only after Eddy
   confirms them.
-- [ ] The exploratory figure (`scripts/fig_explore.py`). (Eddy's side.)
+- [x] The exploratory figure: `shared/eddy/E5_exploratory_grid/figures/fig_explore_depth.png`
+  (`scripts/fig_explore.py`, 21 December, 06:35 ET). For the supplement only if Eddy includes the exploration.
+- [x] Morning check (21 December, 06:30 ET): learned-counter runs under the root-oriented prior (one of
+  two runs exact, `docs/CLAIMS.md` X6) and unseen relations for E5.
 - [ ] Helen's results in `shared/helen/`, with how her protocol differs. (Helen.)
 - [ ] Decide the framing (D-26 is a proposal from E1 alone) and what goes in the main text versus the
   supplement. (Eddy and Helen.)

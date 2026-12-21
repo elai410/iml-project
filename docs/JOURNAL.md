@@ -21,7 +21,7 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
 - E5's analysis was rebuilt to include the new reading. Means and per-seed values are unchanged; the
   bootstrap shares its draws across rows, so other rows' intervals moved by less than 1 point.
 - New figure: `shared/eddy/E5_exploratory_grid/figures/fig_explore_depth.png` (`scripts/fig_explore.py`;
-  the nesting-mask line, identical to the main line, is left out). `docs/ANALYSIS.md` regenerated with
+  the nesting-mask line, identical to the main line, is left out: D-41, proposed). `docs/ANALYSIS.md` regenerated with
   the learned-counter result.
 
 ### 2026-12-21, 03:34 ET: Paper-style analysis and interpretation for the supplement (Eddy; Claude did the work)
