@@ -28,6 +28,7 @@ attention-free executor follows them) and looped Transformers. Details: Helen's 
 | --- | --- |
 | `docs/STATUS.md` | where everything stands right now, and what is left to do |
 | `docs/CONTEXT.md` | background, task, data and splits, models, training and evaluation protocol, terms and run names |
+| `docs/FOLLOWUP_MODEL.md` | the follow-up model of E5 to E7: structure-only program, circuit executor, test-time readings and checks |
 | `docs/EXPERIMENTS.md` | every result set, what it tested, how the sets differ, and how Eddy's and Helen's protocols compare |
 | `docs/FINDINGS.md` | the numbers, generated from the files by `scripts/findings.py` |
 | `docs/CLAIMS.md` | what the numbers support, how strongly, and the caveats |

@@ -100,6 +100,8 @@ counted by building it. Their roles:
 
 ### 4.5 Exploratory: structure-only programs and the circuit executor
 
+`docs/FOLLOWUP_MODEL.md` describes this model in full: parts, training, test-time readings and checks.
+
 - **Structure-only pointer** (SOP, `--arm sop`). The program is a lookup table indexed by head, the
   query's token type, the direction, the clamped level difference and the key's token type: 2 heads x 6
   query types x 3 directions x 8 difference bins (-3 ... +3 and one spare) x 6 key types (pad, CLS, `(`,

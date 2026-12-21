@@ -6,6 +6,13 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
 
 ---
 
+### 2026-12-21, 09:30 ET: The follow-up model documented (Eddy; Claude did the work)
+
+- Eddy, 09:22: "push relevant architecture details for the follow up experiment to the repo".
+  New `docs/FOLLOWUP_MODEL.md`: what changed from E1, the structure-only program, the circuit executor,
+  training settings, the test-time readings (variant names), the rule check, unseen relations and the
+  deep test. Linked from `CLAUDE.md`, `README.md` and `docs/CONTEXT.md` section 4.5.
+
 ### 2026-12-21, 08:43 ET: Agent notes trimmed (Eddy; Claude did the work)
 
 - At Eddy's request, `CLAUDE.md` and `AGENTS.md` no longer give any guidance on AI use; Helen sets up her

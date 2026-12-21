@@ -18,6 +18,7 @@ and analysed; the exploratory sets E2 to E6 are complete and labelled as explora
 | --- | --- |
 | `docs/STATUS.md` | where things stand and what is left |
 | `docs/CONTEXT.md` | the question, task, data, models and protocol |
+| `docs/FOLLOWUP_MODEL.md` | the follow-up model (E5 to E7) in detail |
 | `docs/EXPERIMENTS.md` | every result set and how they differ |
 | `docs/FINDINGS.md` | the numbers, generated from the result files |
 | `docs/CLAIMS.md` | what the numbers support |
