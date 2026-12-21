@@ -64,7 +64,7 @@ command). Main configuration (`sopc_i2_j0`):
 
 - depths 1 to 4, at most 10 operators, depth curriculum (next depth after 95% training accuracy or
   3,000 steps), up to 20,000 updates or 150 minutes;
-- AdamW, learning rate 0.001, weight decay 0.01, batch 64;
+- AdamW, learning rate 0.001, weight decay 0.01, batches of 64 expressions (8 templates x 8 operand sets);
 - loss on the final answer plus the value of every subexpression (`--aux_w 1`; the `noaux` runs drop
   it);
 - no random extra executor steps (`--jitter 0`, `j0`; the `j3` runs keep E1's jitter of 3);

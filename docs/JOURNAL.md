@@ -6,7 +6,7 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
 
 ---
 
-### 2026-12-21, 09:30 ET: The follow-up model documented (Eddy; Claude did the work)
+### 2026-12-21, 09:24 ET: The follow-up model documented (Eddy; Claude did the work)
 
 - Eddy, 09:22: "push relevant architecture details for the follow up experiment to the repo".
   New `docs/FOLLOWUP_MODEL.md`: what changed from E1, the structure-only program, the circuit executor,
