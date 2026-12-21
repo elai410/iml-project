@@ -44,13 +44,15 @@ attention-free executor follows them) and looped Transformers. Details: Helen's 
 
 - **The writeup.** Due Monday 21 December 2026 at 5:30pm ET. Main text at most 3 pages, with these
   sections: project title, group members, problem statement, data used, methods and approach, results
-  and conclusions, statement on AI use. The course does not allow AI to write the main text, so Eddy
-  and Helen write it themselves. A supplement of any length is allowed, with no restriction on AI.
-  Agents can prepare everything around the main text: facts, tables, figures, code, analysis, the
-  supplement. `docs/PAPER.md` has the details.
-- **What the writeup covers.** Both experiments, with Helen's prioritized: her experiment leads each
-  section and Eddy's E1 follows (Eddy, 20 December 21:53). Eddy's exploratory sets E2 to E6 go in only
-  if he confirms them. Eddy's model is the two-stage compiler and executor; HSTT is a model from Helen's
+  and conclusions, statement on AI use. The course allows AI-written text in the main text as long as the
+  statement on AI use says so (Eddy, 21 December 08:21). At Eddy's request Claude drafted all seven
+  sections; Eddy and Helen review and edit that draft. A supplement of any length is allowed, with no
+  restriction on AI. `docs/PAPER.md` has the details.
+- **What the writeup covers.** Both experiments. Since 21 December (Eddy, just after 08:21) Eddy's
+  two-stage model (E1) leads each section and Helen's State-Tracking Transformer runs follow (D-43); the
+  exploratory result (E5) and its preregistered replication (E7) go in as a labelled exploratory third
+  part (D-44). Other exploratory results, such as the learned counter (X6), stay out unless Eddy
+  confirms them. Eddy's model is the two-stage compiler and executor; HSTT is a model from Helen's
   earlier work and was not run in this project.
 - **Public repository.** Anyone can read it. Logs and absolute paths can reveal account names and
   folders, so Eddy's side leaves them out (training curves are in each run's `log.csv`).

@@ -1,6 +1,6 @@
 # What limits depth generalization in a learned two-stage model: analysis and interpretation
 
-Status: supplementary analysis of Eddy's experiments (E1, E5, E6, E7), prepared with AI for the supplement (see `docs/AI_USE.md`). The writeup's main text is written by Eddy and Helen, and Helen's experiment leads it. The interpretation in sections 4 to 7 is a proposal that Eddy and Helen decide whether to use. Every number below is written by `scripts/write_analysis.py` from the files named under each table; `docs/FINDINGS.md` holds the full tables.
+Status: supplementary analysis of Eddy's experiments (E1, E5, E6, E7), prepared with AI for the supplement (see `docs/AI_USE.md`). The writeup's main text was drafted with AI at Eddy's request and is reviewed and edited by Eddy and Helen; Eddy's experiment leads it and Helen's follows. The interpretation in sections 4 to 7 is a proposal that Eddy and Helen decide whether to use. Every number below is written by `scripts/write_analysis.py` from the files named under each table; `docs/FINDINGS.md` holds the full tables.
 
 ## Abstract
 

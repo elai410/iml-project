@@ -1,6 +1,6 @@
 # Status
 
-Updated Monday 21 December 2026, 06:47 ET. Keep this page short and current; history goes in
+Updated Monday 21 December 2026, 08:34 ET. Keep this page short and current; history goes in
 `JOURNAL.md`.
 
 ## Where the results stand
@@ -31,10 +31,12 @@ Updated Monday 21 December 2026, 06:47 ET. Keep this page short and current; his
 - [x] Morning check (21 December, 06:30 ET): learned-counter runs under the root-oriented prior (one of
   two runs exact, `docs/CLAIMS.md` X6) and unseen relations for E5.
 - [ ] Helen's results in `shared/helen/`, with how her protocol differs. (Helen.)
-- [ ] Decide the framing (D-26 is a proposal from E1 alone) and what goes in the main text versus the
-  supplement. (Eddy and Helen.)
-- [ ] Write the main text, without AI. (Eddy and Helen.)
-- [ ] Statement on AI use, from `AI_USE.md`. (Eddy and Helen.)
+- [x] What goes in the main text and in what order: Eddy's two-stage model first, Helen's runs second,
+  then E5 and E7 as a labelled exploratory part (D-43, D-44; Eddy, 21 December).
+- [x] Main text, all seven sections, drafted with AI at Eddy's request (21 December, D-42), kept outside
+  this repository; its statement on AI use is drafted from `AI_USE.md`.
+- [ ] Review and edit the draft, add the state-tracking citation, confirm Helen's part of the AI
+  statement, and check the page count. (Eddy and Helen.)
 - [ ] Assemble the supplement. (Either side; AI may help.)
 - [ ] Final check: page count, the seven sections, names, the AI statement, the repository link,
   submitted before 5:30pm ET.

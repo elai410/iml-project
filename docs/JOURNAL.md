@@ -6,6 +6,22 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
 
 ---
 
+### 2026-12-21, 08:34 ET: The main text may be AI-written with disclosure; Claude drafted it (Eddy; Claude did the work)
+
+- Eddy, 08:21: "The course allows AI written text in the main text, we just have to include it in the
+  statement. Now help me draft it" and "I just want it to sound human and normal to match the rest of
+  it". This replaces the earlier reading of the rule (D-13 replaced by D-42).
+- Asked two questions first. Eddy's answers: our two-stage model leads each section and Helen's runs
+  follow (D-43, replaces D-37); the exploratory result and its replication E7 go in as a labelled
+  exploratory part, without the learned-counter result (D-44).
+- Claude drafted all seven sections in a document kept outside this repository, from Eddy's draft of
+  03:26 (his wording kept where it was accurate), the fact sheet and the result files. The statement
+  on AI use says that Claude drafted the text.
+- Updated `CLAUDE.md`, `docs/AI_USE.md`, `docs/PAPER.md`, `docs/STATUS.md`, `docs/DECISIONS.md` and
+  the header of `docs/ANALYSIS.md` (`scripts/write_analysis.py`) to the new rule and order.
+- Open for Eddy and Helen: the "(cite)" for the state-tracking paper, Helen's part of the AI
+  statement, and the page count once the draft is in their template.
+
 ### 2026-12-21, 06:40 ET: Morning check: a learned counter that works, unseen relations for E5, E5 depth figure (Eddy; Claude did the work)
 
 - The check planned on 20 December (scheduled for 06:30): E5 (21 runs) and E6 (6 runs) were complete

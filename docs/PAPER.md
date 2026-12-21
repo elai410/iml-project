@@ -5,22 +5,25 @@
 - Due **Monday 21 December 2026 at 5:30pm ET**, a hard deadline.
 - **Main text at most 3 pages**, with seven sections: project title, group members, problem
   statement, data used, methods and approach, results and conclusions, statement on AI use.
-- **No AI may be used to write the main text.** A supplement of any length is allowed, with no
+- **AI-written text may go in the main text** if the statement on AI use says so (Eddy, 21 December
+  08:21; an earlier reading of the rule had barred it). A supplement of any length is allowed, with no
   restriction on AI.
 - Groups of up to three people.
 
 ## What goes in
 
-- Eddy, 20 December 21:53: the writeup covers both experiments, with Helen's prioritized: her
-  experiment leads each section and E1 follows (D-37). Her repository:
+- Both experiments (Eddy, 20 December 21:53). Since 21 December (D-43), Eddy's two-stage model (E1)
+  leads each section and Helen's State-Tracking Transformer runs follow. Her repository:
   github.com/SavagePancake/stt-nested-arithmetic.
 - Eddy's side is E1, the preregistered grid that ran overnight (D-35, confirmed 21:53). Results from the
   exploratory round go in only if they are meaningful and only after Eddy confirms each one (21:31).
-  Everything else stays stored here, out of the writeup.
+  Confirmed on 21 December (D-44): E5's exact extrapolation and its preregistered replication E7, as a
+  labelled exploratory third part. Everything else stays stored here, out of the writeup.
 
 ## Who writes what
 
-- Main text: Eddy and Helen, without AI.
+- Main text: drafted with AI at Eddy's request (21 December, D-42; see `AI_USE.md`), in a document kept
+  outside this repository; Eddy and Helen review, edit and submit it.
 - Supplement: anyone, and AI may help. Material that exists now: the full tables (`FINDINGS.md`), the
   methods in detail (`CONTEXT.md`), the preregistration (`PREREGISTRATION.md`), the set write-ups
   (`shared/*/*/EXPERIMENT.md`), the figures, and the reproduction commands (`README.md`).
@@ -47,13 +50,14 @@
 | `shared/eddy/E5_exploratory_grid/figures/fig_explore_depth.png` | E5 answer accuracy against nesting depth for six exploratory configurations, mean over seeds with the seeds' range (exploratory: for the supplement only if Eddy includes the exploration) | `scripts/fig_explore.py` |
 | not drawn yet | exploratory configurations, accuracy against depth up to 32 | `scripts/fig_explore.py` |
 
-These figures were made by code an AI wrote. Whether such figures may appear in the main text, or
-only in the supplement, is a question for Eddy and Helen under the course's AI rule.
+These figures were made by code an AI wrote. Under the course rule as Eddy reported it on 21 December,
+AI-made material may appear in the main text if the statement on AI use says so; whether to use them
+is Eddy and Helen's choice.
 
 ## Open questions to settle together
 
 - The framing. A proposed framing from E1 alone is decision D-26 in `DECISIONS.md`; the exploratory
   results and Helen's results may change it.
-- How much of the exploratory round goes in the main text, and how it is labelled.
-- Whether AI-made figures go in the main text.
+- Whether a figure goes in the main text (allowed if disclosed; the 3-page limit is the constraint).
+- Settled on 21 December: what goes in and in what order (D-43, D-44).
 - Whether the course name may appear in this public repository (it does not now).
