@@ -1,6 +1,6 @@
 # Status
 
-Updated Sunday 20 December 2026, 21:36 ET. Keep this page short and current; history goes in
+Updated Monday 21 December 2026, 00:52 ET. Keep this page short and current; history goes in
 `JOURNAL.md`.
 
 ## Where the results stand
@@ -13,11 +13,15 @@ Updated Sunday 20 December 2026, 21:36 ET. Keep this page short and current; his
 | E4, reference runs without jitter | complete | per-run summaries |
 | E5, exploratory grid | complete (all 21 runs) | `analysis/`, rule checks, far depths, ORACLE's hardened tables |
 | E6, training-depth grid | complete | `analysis/` |
+| E7, preregistered replication | complete: H1 to H6 each supported, 5 of 5 | `analysis/` (verdicts), `docs/FINDINGS.md` section 4 |
 | Helen's runs | her repository github.com/SavagePancake/stt-nested-arithmetic (STT, Transformer, recurrence only, LSTM; mod 5, length generalization); not yet in `shared/helen/` | her README and run files |
 
 ## Before the deadline (Monday 21 December, 5:30pm ET)
 
 - [x] E5 finished; full analysis, rule checks and far depths added (20 December evening).
+- [x] E7, the preregistered replication of the exploratory result, with the deeper-expressions
+  amendment: complete, every prediction supported in 5 of 5 runs (21 December, 00:46 ET).
+- [x] Related work: `docs/RELATED_WORK.md` (21 December, 00:36 ET).
 - [x] Writeup scope (Eddy, 21:31 and 21:53): both experiments, Helen's prioritized (D-37); Eddy's side
   is E1, the overnight grid (D-35). Exploratory results go in only if meaningful and only after Eddy
   confirms them.

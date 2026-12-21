@@ -1,0 +1,13 @@
+{
+ "run": "sopc_i2_j0_s5",
+ "shape": "shallow",
+ "orientation": 1,
+ "left_head": 0,
+ "entries": 210,
+ "differ": 0,
+ "differences": [],
+ "ambiguous_at_one_half": 0,
+ "operator_cells": 147,
+ "operator_cells_wrong": 0,
+ "min_p_true_value": 0.9774
+}

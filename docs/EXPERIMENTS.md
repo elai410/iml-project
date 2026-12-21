@@ -14,6 +14,7 @@ Every result set in `shared/`, what it was for, and how the sets differ. Each se
 | E4 | Eddy | exploratory reference | E1 arms (ANCHOR, LOOP, ORACLE) retrained without step jitter | validation, dev, all test splits | 1 or 2 | `shared/eddy/E4_reference_runs_no_jitter` |
 | E5 | Eddy | exploratory | the configuration chosen in E2 and its ablations, with seeds, on the test splits | validation, dev, all test splits | 1 to 3 | `shared/eddy/E5_exploratory_grid` |
 | E6 | Eddy | exploratory | the same configuration trained on depths 1 to 2 and 1 to 3 | validation, dev, all test splits | 3 | `shared/eddy/E6_training_depth_grid` |
+| E7 | Eddy | confirmatory replication | E5's `sopc_i2_j0` on five new seeds and new data, preregistered (H1 to H3), and deeper expressions to depth 256 with soft and hardened tables (H4 to H6) | new validation, test, dev and far splits (data seed 20261221); deep splits | 5 | `shared/eddy/E7_replication` |
 | Helen's runs | Helen | her call | STT vs Transformer vs recurrence only vs LSTM on nested arithmetic mod 5 (her repository) | her test lengths 31 to 255 | 3 | github.com/SavagePancake/stt-nested-arithmetic; `shared/helen/` when she adds them |
 
 ## Order of events
@@ -26,7 +27,10 @@ Every result set in `shared/`, what it was for, and how the sets differ. Each se
 4. 20 December, afternoon: the exploratory round (decision D-28). E2 in the cloud, E3 and E4 on the
    Mac. Choices on validation and dev splits (D-29). The configuration in D-30 comes out of it.
 5. 20 December, evening: E5 (D-31) and E6 start on the Mac. E6 finishes; E5 runs overnight.
-6. 21 December, 5:30pm ET: writeup due.
+6. 20 December, 23:55 ET: E7's preregistration is committed (`110e158`) and its five runs start on
+   the Mac; at 00:00 ET on 21 December the deeper-expressions amendment is committed (`2e442cb`).
+   E7 finishes by 00:46 ET, with two deep evaluations restarted once after running out of memory.
+7. 21 December, 5:30pm ET: writeup due.
 
 ## How Eddy's sets differ from each other
 
@@ -38,6 +42,7 @@ Every result set in `shared/`, what it was for, and how the sets differ. Each se
 | E4 | 90 min | 0 | yes | none | MLP |
 | E5 | 150 min or 20,000 updates | 0 (`j3` runs 3) | yes | per configuration | circuit (ablation `sop_mlp_i2`: MLP) |
 | E6 | 150 min or 20,000 updates | 0 | yes | thr, shallow, mask | circuit |
+| E7 | 150 min or 20,000 updates | 0 | yes | thr, shallow, mask; deep: shallow_thr with soft and hardened tables | circuit |
 
 Everything else follows E1's protocol (`docs/CONTEXT.md`, section 5) unless a set's
 `EXPERIMENT.md` says otherwise.

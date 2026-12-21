@@ -122,6 +122,28 @@ largest entry, no retraining) it answers every expression of those splits. Evide
 `oraclec_j0`, variants `base` and `hardtables`) and `runs/oraclec_j0_s0/summary_hardtables.json`
 (`tables_before`). Status: exploratory, one seed, test-time change.
 
+## Confirmatory replication (E7)
+
+**R1. X1 replicates.** Five new seeds of `sopc_i2_j0` on new evaluation data, read as threshold
+programs under the shallow prior, answer every expression of Test E and of the depth-32 split; read as
+soft programs they do not (at least 50 points lower on Test E); and in every run the thresholded table
+equals the parse rule and the operator tables equal arithmetic mod 7. Evidence: 4.1. Status:
+confirmatory (`shared/eddy/E7_replication/PREREGISTRATION.md`, H1 to H3, each 5 of 5).
+
+**R2. The soft operator tables carry error that grows with depth and that accuracy hides.** With the
+tables as trained, the mean probability of the correct answer falls with depth (from about two thirds
+at depth 16 to about 1/7, the probability of a uniform guess, at depth 256) while accuracy stays at 100% through
+depth 64; accuracy then falls at depths 128 and 256. With every table cell made one-hot on its largest
+entry, each run answers every expression up to depth 256. Evidence: 4.2. Status: confirmatory
+(`AMENDMENT_deeper.md`, H4 to H6, each 5 of 5, after one preregistered restart of two runs stopped for
+lack of memory).
+
+**R3. Where this sits in the literature.** R1 and R2 agree with recent work and are not new findings:
+exact depth extrapolation from given bracket depth and hard routing (Ito et al. 2026), operand location
+as the bottleneck for learned models (Guilhot et al. 2026; compare C4 and C6), and error that soft,
+probability-weighted steps accumulate with length even when their most likely choices are right
+(Kaszás, Roy and Murray 2026). Evidence: `docs/RELATED_WORK.md`. Status: literature, DOIs checked.
+
 ## What these results do not show
 
 - The structure-only program cannot read content by construction, and the bracket count, the shape
@@ -133,7 +155,8 @@ largest entry, no retraining) it answers every expression of those splits. Evide
   read the test splits. A writeup should say so where it reports them.
 - The circuit executor's structure (combine two children through a table) is itself a strong prior.
 - Exploratory results are not preregistered; their intervals are not adjusted for the number of
-  variants tried.
+  variants tried. E7 (R1, R2) preregistered the main configuration only; the hardened tables of R2 are
+  made after training, so R2 does not show that a model learns exact tables by itself.
 
 ## Open
 

@@ -248,6 +248,16 @@ The thresholded table (match when p is at least 1/2) for the rows the circuit ex
 | E6 | sopc_i2_d123_j0_s2 | none | 1 | 4 of 210 | 0 of 147 |
 | E6 | sopc_i2_d123_j0_s2 | shallow | 1 | 0 of 210 | 0 of 147 |
 | E6 | sopc_i2_d12_j0_s0 | shallow | 1 | 0 of 210 | 0 of 147 |
+| E7 | sopc_i2_j0_s3 | none | 1 | 3 of 210 | 0 of 147 |
+| E7 | sopc_i2_j0_s3 | shallow | 1 | 0 of 210 | 0 of 147 |
+| E7 | sopc_i2_j0_s4 | none | 1 | 3 of 210 | 0 of 147 |
+| E7 | sopc_i2_j0_s4 | shallow | 1 | 0 of 210 | 0 of 147 |
+| E7 | sopc_i2_j0_s5 | none | 1 | 3 of 210 | 0 of 147 |
+| E7 | sopc_i2_j0_s5 | shallow | 1 | 0 of 210 | 0 of 147 |
+| E7 | sopc_i2_j0_s6 | none | 1 | 3 of 210 | 0 of 147 |
+| E7 | sopc_i2_j0_s6 | shallow | 1 | 0 of 210 | 0 of 147 |
+| E7 | sopc_i2_j0_s7 | none | 1 | 4 of 210 | 0 of 147 |
+| E7 | sopc_i2_j0_s7 | shallow | 1 | 0 of 210 | 0 of 147 |
 
 Source: `shared/eddy/*/runs/*/rule_check*.json`. Orientation -1 means the counter rises at `)` and falls at `(`, the opposite of the bracket count.
 
@@ -265,3 +275,53 @@ A relation is (head, query type, direction, clamped depth difference, key type).
 | E2 sop_circ_init-2_s0 | 1, 2, 3, 4 | 78 | 32 | 97 | 21 | 57,744 | 1 | 0 |
 
 Source: `shared/eddy/*/runs/*/unseen_relations.json`.
+
+## 4. E7: preregistered replication and the deeper-expressions test
+
+Confirmatory. Five new seeds of `sopc_i2_j0` on new evaluation data, with predictions fixed in `shared/eddy/E7_replication/PREREGISTRATION.md` before any run and in `AMENDMENT_deeper.md` before any model was evaluated beyond depth 32. Probabilities are those the model gives the correct answer at CLS.
+
+### 4.1 Replication, H1 to H3
+
+| ID | Supported if | Runs meeting it | Verdict |
+| --- | --- | --- | --- |
+| H1 | every run at least 99% on Test E (chosen budget) and at depth 32 (2T), shallow_thr | 5 of 5 | supported |
+| H2 | every run: Test E shallow_thr minus shallow_soft at least 50 points | 5 of 5 | supported |
+| H3 | every run: thresholded table under the shallow prior equals the parse rule (210 of 210) and operator tables equal arithmetic mod 7 (147 of 147) | 5 of 5 | supported |
+
+Source: `shared/eddy/E7_replication/analysis/verdicts.json`.
+
+| Run | Test E, shallow_thr | Depth 32, shallow_thr | Test E, shallow_soft | Test E, as trained (base) | Table entries that differ from the parse rule | Operator-table cells that differ from arithmetic |
+| --- | --- | --- | --- | --- | --- | --- |
+| sopc_i2_j0_s3 | 100.0 | 100.0 | 19.4 | 11.9 | 0 | 0 |
+| sopc_i2_j0_s4 | 100.0 | 100.0 | 16.9 | 11.3 | 0 | 0 |
+| sopc_i2_j0_s5 | 100.0 | 100.0 | 19.0 | 11.7 | 0 | 0 |
+| sopc_i2_j0_s6 | 100.0 | 100.0 | 22.2 | 11.1 | 0 | 0 |
+| sopc_i2_j0_s7 | 100.0 | 100.0 | 21.4 | 11.1 | 0 | 0 |
+
+Source: `shared/eddy/E7_replication/analysis/verdicts.json`.
+
+### 4.2 Deeper expressions, H4 to H6
+
+Reading `shallow_thr` at 2T, with the operator tables as trained (soft) and with every table cell made one-hot on its largest entry (hard).
+
+First attempt: the evaluations of sopc_i2_j0_s4 and sopc_i2_j0_s6 were stopped by the system for lack of memory while all five ran at once, and a missing run counts as a failure (H4 3 of 5, H5 3 of 5, H6 3 of 5; `shared/eddy/E7_replication/analysis/verdicts_deeper_first_attempt.json`). `PREREGISTRATION.md` allows one restart of a run stopped for a technical reason; both were restarted once, one at a time, with the same seed, script and settings. The verdicts below include them.
+
+| ID | Supported if | Runs meeting it | Verdict |
+| --- | --- | --- | --- |
+| H4 | hardened tables: every run 100% at depths 64, 128 and 256, and the probability of the correct answer at least 0.99 for every expression at every depth | 5 of 5 | supported |
+| H5 | tables as trained: in every run the mean probability of the correct answer falls from depth 16 to 64 to 256, and is below 0.5 at depth 256 | 5 of 5 | supported |
+| H6 | tables as trained: in every run accuracy at depth 64 is at least 99% while the mean probability of the correct answer there is below 0.9 | 5 of 5 | supported |
+
+Source: `shared/eddy/E7_replication/analysis/verdicts_deeper.json`.
+
+Range over the 5 runs at each depth.
+
+| Depth | Expressions per run | Most operators | Soft: mean probability | Soft: accuracy | Hard: accuracy | Hard: smallest probability |
+| --- | --- | --- | --- | --- | --- | --- |
+| 16 | 40 | 63 | 0.654 to 0.672 | 100.0 | 100.0 | 1.000 |
+| 32 | 40 | 121 | 0.524 to 0.543 | 100.0 | 100.0 | 1.000 |
+| 64 | 40 | 255 | 0.249 to 0.264 | 100.0 | 100.0 | 1.000 |
+| 128 | 20 | 470 | 0.196 to 0.204 | 60.0 to 65.0 | 100.0 | 1.000 |
+| 256 | 20 | 962 | 0.139 to 0.142 | 40.0 to 45.0 | 100.0 | 1.000 |
+
+Source: `shared/eddy/E7_replication/runs/*/deep_shallow_thr_{soft,hard}.json`. A probability slightly above 1 is rounding in the product of one-hot tables.

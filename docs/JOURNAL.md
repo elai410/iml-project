@@ -6,6 +6,29 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
 
 ---
 
+### 2026-12-21, 00:52 ET: E7 complete, every prediction supported; related work (Eddy; Claude did the work)
+
+- E7, the preregistered replication of the exploratory result: five new seeds of `sopc_i2_j0` on new
+  data (data seed 20261221), trained on Eddy's Mac. Training finished 00:18 ET, 5 done, 0 failed; H1 to
+  H3 each supported, 5 of 5 (`shared/eddy/E7_replication/analysis/verdicts.md`).
+- Deeper expressions (Eddy, 23:53: "Try it with deeper and deeper expressions. maybe the error is just
+  being hidden"), preregistered in `AMENDMENT_deeper.md`: H4 to H6 each supported, 5 of 5
+  (`analysis/verdicts_deeper.md`; `docs/FINDINGS.md` section 4). With the tables as trained, accuracy
+  stays at 100% through depth 64 while the probability of the correct answer falls; with the tables
+  hardened, every expression is answered up to depth 256.
+- Deviation: the deep evaluations of s4 and s6 were stopped by the system for lack of memory when all
+  five ran at once; both were restarted once, one at a time, as the preregistration allows. The first
+  verdicts (3 of 5) are kept in `analysis/verdicts_deeper_first_attempt.*`.
+- Related work (Eddy, 00:17 and 00:18, asked whether the effect is known and how the project fits the
+  field): `docs/RELATED_WORK.md`. Each of E1's routing bottleneck, the exact extrapolation of the
+  discretized model and the hidden decay has a close 2026 precedent (Guilhot et al.; Ito et al.;
+  Kaszás, Roy and Murray). Proposed, not yet confirmed by Eddy: frame each result against its closest
+  paper and coin no new name.
+- Generated files updated: `docs/FINDINGS.md` (new section 4; `scripts/findings.py`), `docs/CLAIMS.md`
+  (R1 to R3), `shared/RESULTS_INDEX.csv`, E7's `run_settings.csv` and `MANIFEST.sha256`.
+- Open: whether E7 and the related work go into the writeup (Eddy's call; the writeup's scope is Helen's
+  experiment first, then E1, with exploratory results only if Eddy confirms them).
+
 ### 2026-12-20, 21:58 ET: Writeup covers both experiments, Helen's first (Eddy; Claude did the work)
 
 - Eddy, 21:53: "I thought HSST was our experiment." So the run he named is E1 (D-35 confirmed); HSTT is a

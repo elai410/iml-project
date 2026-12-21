@@ -1,0 +1,32 @@
+{
+ "sopc_i2_j0_s3": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 19.8,
+  "finished": "2026-12-21 05:16:23"
+ },
+ "sopc_i2_j0_s4": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 20.9,
+  "finished": "2026-12-21 05:17:28"
+ },
+ "sopc_i2_j0_s5": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 21.0,
+  "finished": "2026-12-21 05:17:38"
+ },
+ "sopc_i2_j0_s6": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 21.2,
+  "finished": "2026-12-21 05:17:48"
+ },
+ "sopc_i2_j0_s7": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 20.9,
+  "finished": "2026-12-21 05:17:33"
+ }
+}

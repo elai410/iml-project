@@ -3,9 +3,9 @@
  "person": "eddy",
  "title": "Preregistered replication of the exploratory result (sopc_i2_j0, new seeds, new data seed)",
  "kind": "confirmatory replication",
- "status": "preregistered; runs starting 20 December 2026 around midnight ET",
- "ran": "Eddy's Mac, all five runs at once",
- "code": "the commit that adds PREREGISTRATION.md; training path byte-identical to E5's",
- "splits_read": "new evaluation sets from data seed 20261221 (validation, test, dev, far); none read before",
- "analysis": "scripts/after_explore.py, then scripts/verdicts_replication.py, as in PREREGISTRATION.md"
+ "status": "complete: training finished 00:18 ET on 21 December 2026 (5 done, 0 failed); deeper-expressions evaluation finished 00:46 ET after one restart of s4 and s6 (stopped for lack of memory); H1 to H6 each supported, 5 of 5",
+ "ran": "Eddy's Mac: the five training runs at once; the deeper-expressions evaluation five at once, then s4 and s6 again one at a time",
+ "code": "lp/ and scripts/ at 110e158 (training path byte-identical to E5's); scripts/eval_deep.py and scripts/verdicts_deeper.py at 2e442cb",
+ "splits_read": "new evaluation sets from data seed 20261221 (validation, test, dev, far) and deep_d16 to deep_d256 from 20261221 + 7919; none read before",
+ "analysis": "analysis/: scripts/after_explore.py, scripts/verdicts_replication.py (H1 to H3), scripts/verdicts_deeper.py (H4 to H6; first attempt kept as verdicts_deeper_first_attempt.*)"
 }

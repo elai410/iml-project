@@ -1,0 +1,38 @@
+{
+ "run": "sopc_i2_j0_s6",
+ "shape": "none",
+ "orientation": 1,
+ "left_head": 0,
+ "entries": 210,
+ "differ": 3,
+ "differences": [
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -3,
+   "key": "CLS",
+   "p": 0.746
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -2,
+   "key": "CLS",
+   "p": 0.8523
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -1,
+   "key": "CLS",
+   "p": 0.9199
+  }
+ ],
+ "ambiguous_at_one_half": 0,
+ "operator_cells": 147,
+ "operator_cells_wrong": 0,
+ "min_p_true_value": 0.9782
+}

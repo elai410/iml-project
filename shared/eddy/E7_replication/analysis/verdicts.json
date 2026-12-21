@@ -1,0 +1,107 @@
+{
+ "design": "sopc_i2_j0",
+ "expected_runs": 5,
+ "complete": true,
+ "verdicts": {
+  "H1": {
+   "rule": "every run at least 99% on Test E (chosen budget) and at depth 32 (2T), shallow_thr",
+   "runs_meeting": 5,
+   "runs": 5,
+   "verdict": "supported"
+  },
+  "H2": {
+   "rule": "every run: Test E shallow_thr minus shallow_soft at least 50 points",
+   "runs_meeting": 5,
+   "runs": 5,
+   "verdict": "supported"
+  },
+  "H3": {
+   "rule": "every run: thresholded table under the shallow prior equals the parse rule (210 of 210) and operator tables equal arithmetic mod 7 (147 of 147)",
+   "runs_meeting": 5,
+   "runs": 5,
+   "verdict": "supported"
+  }
+ },
+ "runs": [
+  {
+   "run": "sopc_i2_j0_s3",
+   "E_shallow_thr": 1.0,
+   "d32_shallow_thr": 1.0,
+   "E_shallow_soft": 0.1935483870967742,
+   "table_entries_differ": 0,
+   "operator_cells_wrong": 0,
+   "A_shallow_thr": 1.0,
+   "D_shallow_thr": 1.0,
+   "E_mask_thr": 1.0,
+   "E_base": 0.1189516129032258,
+   "train_acc_d4": 1.0,
+   "H1": true,
+   "H2": true,
+   "H3": true
+  },
+  {
+   "run": "sopc_i2_j0_s4",
+   "E_shallow_thr": 1.0,
+   "d32_shallow_thr": 1.0,
+   "E_shallow_soft": 0.1693548387096774,
+   "table_entries_differ": 0,
+   "operator_cells_wrong": 0,
+   "A_shallow_thr": 1.0,
+   "D_shallow_thr": 1.0,
+   "E_mask_thr": 1.0,
+   "E_base": 0.1129032258064516,
+   "train_acc_d4": 1.0,
+   "H1": true,
+   "H2": true,
+   "H3": true
+  },
+  {
+   "run": "sopc_i2_j0_s5",
+   "E_shallow_thr": 1.0,
+   "d32_shallow_thr": 1.0,
+   "E_shallow_soft": 0.189516129032258,
+   "table_entries_differ": 0,
+   "operator_cells_wrong": 0,
+   "A_shallow_thr": 1.0,
+   "D_shallow_thr": 1.0,
+   "E_mask_thr": 1.0,
+   "E_base": 0.1169354838709677,
+   "train_acc_d4": 1.0,
+   "H1": true,
+   "H2": true,
+   "H3": true
+  },
+  {
+   "run": "sopc_i2_j0_s6",
+   "E_shallow_thr": 1.0,
+   "d32_shallow_thr": 1.0,
+   "E_shallow_soft": 0.2217741935483871,
+   "table_entries_differ": 0,
+   "operator_cells_wrong": 0,
+   "A_shallow_thr": 1.0,
+   "D_shallow_thr": 1.0,
+   "E_mask_thr": 1.0,
+   "E_base": 0.1108870967741935,
+   "train_acc_d4": 1.0,
+   "H1": true,
+   "H2": true,
+   "H3": true
+  },
+  {
+   "run": "sopc_i2_j0_s7",
+   "E_shallow_thr": 1.0,
+   "d32_shallow_thr": 1.0,
+   "E_shallow_soft": 0.2137096774193548,
+   "table_entries_differ": 0,
+   "operator_cells_wrong": 0,
+   "A_shallow_thr": 1.0,
+   "D_shallow_thr": 1.0,
+   "E_mask_thr": 1.0,
+   "E_base": 0.1108870967741935,
+   "train_acc_d4": 1.0,
+   "H1": true,
+   "H2": true,
+   "H3": true
+  }
+ ]
+}

@@ -22,6 +22,9 @@ The course allows AI everywhere except in writing the main text.
 - Prepared a fact sheet for the writeup (the results, methods and data, section by section, as
   reference prose kept outside this repository), which Eddy and Helen read before writing the main
   text in their own words.
+- Wrote E7's preregistration and its amendment (at Eddy's request, 20 and 21 December), ran E7, and
+  searched the literature for `docs/RELATED_WORK.md` (papers read through automatic summaries of their
+  full text or in excerpts; every DOI checked).
 
 **What Eddy did:** the project idea and proposal; the goals and the direction of the work, including
 the decision to run a broad exploratory round (D-28); approval of decisions; his computer ran the

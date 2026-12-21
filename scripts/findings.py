@@ -265,12 +265,79 @@ def e2_section() -> list[str]:
     return out
 
 
+# ---------------------------------------------------------------- E7 replication
+def e7_section() -> list[str]:
+    e7 = E / "E7_replication"
+    a = e7 / "analysis"
+    out = ["## 4. E7: preregistered replication and the deeper-expressions test", "",
+           "Confirmatory. Five new seeds of `sopc_i2_j0` on new evaluation data, with predictions fixed in "
+           "`shared/eddy/E7_replication/PREREGISTRATION.md` before any run and in `AMENDMENT_deeper.md` before any "
+           "model was evaluated beyond depth 32. Probabilities are those the model gives the correct answer at CLS.", ""]
+    vpath = a / "verdicts.json"
+    if not vpath.exists():
+        return out + [f"Not available yet: `{vpath.relative_to(ROOT).as_posix()}`.", ""]
+    v = json.load(open(vpath))
+    out += ["### 4.1 Replication, H1 to H3", ""]
+    out += table(["ID", "Supported if", "Runs meeting it", "Verdict"],
+                 [[k, x["rule"], f"{x['runs_meeting']} of {x['runs']}", x["verdict"]] for k, x in v["verdicts"].items()])
+    out += ["", src(vpath), ""]
+    body = [[r["run"], pct(r["E_shallow_thr"]), pct(r["d32_shallow_thr"]), pct(r["E_shallow_soft"]), pct(r["E_base"]),
+             r["table_entries_differ"], r["operator_cells_wrong"]] for r in v["runs"]]
+    out += table(["Run", "Test E, shallow_thr", "Depth 32, shallow_thr", "Test E, shallow_soft",
+                  "Test E, as trained (base)", "Table entries that differ from the parse rule",
+                  "Operator-table cells that differ from arithmetic"], body)
+    out += ["", src(vpath), ""]
+
+    dpath = a / "verdicts_deeper.json"
+    if not dpath.exists():
+        return out + [f"Not available yet: `{dpath.relative_to(ROOT).as_posix()}`.", ""]
+    d = json.load(open(dpath))
+    out += ["### 4.2 Deeper expressions, H4 to H6", "",
+            "Reading `shallow_thr` at 2T, with the operator tables as trained (soft) and with every table cell made "
+            "one-hot on its largest entry (hard).", ""]
+    first = a / "verdicts_deeper_first_attempt.json"
+    if first.exists():
+        f = json.load(open(first))
+        lost = [r["run"] for r in f["runs"] if r["soft_acc_d16"] != r["soft_acc_d16"]]  # NaN: no result
+        met = ", ".join(f"{k} {x['runs_meeting']} of {x['runs']}" for k, x in f["verdicts"].items())
+        out += [f"First attempt: the evaluations of {' and '.join(lost)} were stopped by the system for lack of "
+                f"memory while all five ran at once, and a missing run counts as a failure ({met}; "
+                f"`{first.relative_to(ROOT).as_posix()}`). `PREREGISTRATION.md` allows one restart of a run stopped "
+                "for a technical reason; both were restarted once, one at a time, with the same seed, script and "
+                "settings. The verdicts below include them.", ""]
+    out += table(["ID", "Supported if", "Runs meeting it", "Verdict"],
+                 [[k, x["rule"], f"{x['runs_meeting']} of {x['runs']}", x["verdict"]] for k, x in d["verdicts"].items()])
+    out += ["", src(dpath), ""]
+
+    def rng(vals, fmt):
+        lo, hi = fmt(min(vals)), fmt(max(vals))
+        return lo if lo == hi else f"{lo} to {hi}"
+
+    p3 = lambda x: f"{x:.3f}"  # noqa: E731
+    soft = {p.parent.name: json.load(open(p)) for p in sorted((e7 / "runs").glob("*/deep_shallow_thr_soft.json"))}
+    hard = {k: json.load(open(e7 / "runs" / k / "deep_shallow_thr_hard.json")) for k in soft}
+    body = []
+    for dep in (16, 32, 64, 128, 256):
+        key = f"deep_d{dep}"
+        s = [soft[r][key] for r in soft]
+        h = [hard[r][key] for r in soft]
+        body.append([dep, rng([x["n"] for x in s], str), rng([x["max_ops"] for x in s], str),
+                     rng([x["p_true_mean"] for x in s], p3), rng([x["acc"] for x in s], pct),
+                     rng([x["acc"] for x in h], pct), rng([x["p_true_min"] for x in h], p3)])
+    out += [f"Range over the {len(soft)} runs at each depth.", ""]
+    out += table(["Depth", "Expressions per run", "Most operators", "Soft: mean probability", "Soft: accuracy",
+                  "Hard: accuracy", "Hard: smallest probability"], body)
+    out += ["", "Source: `shared/eddy/E7_replication/runs/*/deep_shallow_thr_{soft,hard}.json`. A probability "
+            "slightly above 1 is rounding in the product of one-hot tables.", ""]
+    return out
+
+
 def main():
     out = ["# Findings (generated)", "",
            "Written by `scripts/findings.py` from the files each table names. Do not edit by hand: change the data "
            "or the script and run it again. Accuracies are in percent; differences in percentage points. What the "
            "numbers support, and how far, is in `docs/CLAIMS.md`.", ""]
-    out += sets_section() + e1_section() + e5_e6_section() + e2_section()
+    out += sets_section() + e1_section() + e5_e6_section() + e2_section() + e7_section()
     OUT.write_text("\n".join(out))
     print("wrote", OUT.relative_to(ROOT))
 

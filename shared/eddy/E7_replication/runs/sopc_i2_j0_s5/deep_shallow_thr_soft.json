@@ -1,0 +1,56 @@
+{
+ "build_seconds": 0.8,
+ "deep_d16": {
+  "acc": 1.0,
+  "n": 40,
+  "p_true_mean": 0.6703235909342766,
+  "p_true_median": 0.6699574887752533,
+  "p_true_min": 0.537956953048706,
+  "max_ops": 63,
+  "seconds": 0.4
+ },
+ "deep_d32": {
+  "acc": 1.0,
+  "n": 40,
+  "p_true_mean": 0.5416451796889306,
+  "p_true_median": 0.5559478998184204,
+  "p_true_min": 0.3599833548069,
+  "max_ops": 121,
+  "seconds": 1.5
+ },
+ "deep_d64": {
+  "acc": 1.0,
+  "n": 40,
+  "p_true_mean": 0.26286709904670713,
+  "p_true_median": 0.2463228553533554,
+  "p_true_min": 0.18854330480098724,
+  "max_ops": 255,
+  "seconds": 11.0
+ },
+ "deep_d128": {
+  "acc": 0.65,
+  "n": 20,
+  "p_true_mean": 0.20438551753759385,
+  "p_true_median": 0.19036893546581268,
+  "p_true_min": 0.13444742560386658,
+  "max_ops": 470,
+  "seconds": 29.6
+ },
+ "deep_d256": {
+  "acc": 0.45,
+  "n": 20,
+  "p_true_mean": 0.14155952557921408,
+  "p_true_median": 0.14307526499032974,
+  "p_true_min": 0.10739947855472565,
+  "max_ops": 962,
+  "seconds": 288.0
+ },
+ "reading": {
+  "tag": "shallow_thr",
+  "mask": null,
+  "shape": "shallow",
+  "disc": "thresh",
+  "tables": "soft",
+  "mult": 2
+ }
+}
