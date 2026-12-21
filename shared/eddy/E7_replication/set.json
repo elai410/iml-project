@@ -1,0 +1,11 @@
+{
+ "id": "E7",
+ "person": "eddy",
+ "title": "Preregistered replication of the exploratory result (sopc_i2_j0, new seeds, new data seed)",
+ "kind": "confirmatory replication",
+ "status": "preregistered; runs starting 20 December 2026 around midnight ET",
+ "ran": "Eddy's Mac, all five runs at once",
+ "code": "the commit that adds PREREGISTRATION.md; training path byte-identical to E5's",
+ "splits_read": "new evaluation sets from data seed 20261221 (validation, test, dev, far); none read before",
+ "analysis": "scripts/after_explore.py, then scripts/verdicts_replication.py, as in PREREGISTRATION.md"
+}

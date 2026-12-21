@@ -77,7 +77,10 @@ def main():
     a.add_argument("--minutes", type=float, default=60)
     a.add_argument("--plan", required=True, help="comma list of arm:seeds[:jitter], e.g. sop_st:0-2,vis_rel:0-2,sop_st:0-1:3")
     a.add_argument("--out", default="configs/explore_overnight.json")
+    a.add_argument("--data_seed", type=int, default=1234,
+                   help="seed of every evaluation split (validation, test, dev, far); 1234 reproduces E5")
     o = a.parse_args()
+    PROTO[PROTO.index("--data_seed") + 1] = str(o.data_seed)
     grid = []
     for item in o.plan.split(","):
         parts = item.split(":")
