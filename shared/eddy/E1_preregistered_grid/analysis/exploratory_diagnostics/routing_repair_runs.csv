@@ -1,0 +1,13 @@
+run,base,straight_order,answer_head,canonical_ops_A,answer_on_root_A
+anchor_abs_s0,2,True,0,0.591,0.63
+anchor_abs_s1,2,True,0,0.369,0.312
+anchor_abs_s2,2,True,0,0.068,0.318
+anchor_none_s0,2,True,1,0.534,0.896
+anchor_none_s1,2,False,1,0.413,0.906
+anchor_none_s2,2,False,1,0.1,0.016
+anchor_rel_given_s0,2,True,0,0.191,1.0
+anchor_rel_given_s1,2,False,1,0.444,1.0
+anchor_rel_given_s2,2,False,0,0.108,0.0
+vis_rel_given_s0,2,False,0,0.449,1.0
+vis_rel_given_s1,2,False,1,0.318,1.0
+vis_rel_given_s2,2,False,1,0.382,0.479

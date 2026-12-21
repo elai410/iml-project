@@ -1,0 +1,46 @@
+{
+ "run": "sop_circ_init-2_pool25_s0",
+ "shape": "shallow",
+ "orientation": 1,
+ "left_head": 0,
+ "entries": 210,
+ "differ": 4,
+ "differences": [
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 0,
+   "key": "op",
+   "p": 0.6129
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "op",
+   "p": 0.9261
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 0,
+   "key": ")",
+   "p": 0.7706
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": -1,
+   "key": "num",
+   "p": 0.9062
+  }
+ ],
+ "ambiguous_at_one_half": 0,
+ "operator_cells": 147,
+ "operator_cells_wrong": 4,
+ "min_p_true_value": 0.0071
+}

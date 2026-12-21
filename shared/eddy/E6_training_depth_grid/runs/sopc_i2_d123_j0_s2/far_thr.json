@@ -1,0 +1,21 @@
+{
+ "far_d16": {
+  "acc": 0.69,
+  "n": 200
+ },
+ "far_d24": {
+  "acc": 0.75,
+  "n": 100
+ },
+ "far_d32": {
+  "acc": 0.73,
+  "n": 100
+ },
+ "seconds": 9.6,
+ "variant": {
+  "mask": null,
+  "shape": null,
+  "disc": "thresh",
+  "mult": 2
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "id": "E5",
+ "person": "eddy",
+ "title": "Exploratory overnight grid (structure-only programs, circuit executor)",
+ "kind": "exploratory",
+ "status": "partial: the ablation runs visc (2 seeds), sop_mlp_i2 (2 seeds) and oraclec (1 seed) were still running when this copy was made",
+ "ran": "Eddy's Mac, from the evening of Sunday 20 December 2026, four runs at a time",
+ "code": "lp/ as in commit 4db23e3 or later (training path unchanged through e9a4667); scripts/make_explore_grid.py holds the arm definitions",
+ "splits_read": "validation, every test split and the dev splits, under each run's test-time variants",
+ "analysis": "analysis_partial/ (scripts/analyze_explore.py on the finished runs only); the full analysis replaces it when the grid ends"
+}

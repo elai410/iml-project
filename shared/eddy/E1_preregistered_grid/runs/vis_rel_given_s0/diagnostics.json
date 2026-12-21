@@ -1,0 +1,17 @@
+{
+ "A_in_range": {
+  "value_dependence": 0.2552616373697917,
+  "transplant_acc": 0.44333333333333336,
+  "same_subset_acc": 1.0
+ },
+ "B_longer": {
+  "value_dependence": 0.23625592026755074,
+  "transplant_acc": 0.16,
+  "same_subset_acc": 0.7666666666666667
+ },
+ "D_deeper_longer": {
+  "value_dependence": 0.21562094419774874,
+  "transplant_acc": 0.14333333333333334,
+  "same_subset_acc": 0.4066666666666667
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "id": "H1",
+ "person": "helen",
+ "title": "",
+ "kind": "confirmatory or exploratory",
+ "status": "",
+ "ran": "where, when",
+ "code": "repository and commit, or this repository's commit",
+ "splits_read": "which splits were evaluated, and which were used to choose anything",
+ "analysis": "what is in analysis/ and which script made it"
+}

@@ -1,0 +1,11 @@
+{
+ "id": "E2",
+ "person": "eddy",
+ "title": "Cloud pilots of the exploratory round",
+ "kind": "exploratory (pilot)",
+ "status": "complete; some runs were stopped before finishing and have no result",
+ "ran": "the cloud workspace (2 CPU cores), Sunday 20 December 2026, about 15:00 to 18:30 ET",
+ "code": "the working tree between commits 12ca101 and e9a4667; every option of every run is in its config.json",
+ "splits_read": "validation and the dev splits only (no test split)",
+ "analysis": "dev_checks.csv (scripts/dev_checks.py), rule_check_*.json (scripts/read_rule.py), unseen_relations.json (scripts/unseen_relations.py), far_*.json (scripts/eval_far.py)"
+}

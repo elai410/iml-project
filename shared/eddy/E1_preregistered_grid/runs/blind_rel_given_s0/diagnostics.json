@@ -1,0 +1,11 @@
+{
+ "A_in_range": {
+  "value_dependence": 0.0
+ },
+ "B_longer": {
+  "value_dependence": 0.0
+ },
+ "D_deeper_longer": {
+  "value_dependence": 0.0
+ }
+}

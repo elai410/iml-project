@@ -1,0 +1,11 @@
+{
+ "id": "E1",
+ "person": "eddy",
+ "title": "Preregistered overnight grid",
+ "kind": "confirmatory",
+ "status": "complete",
+ "ran": "Eddy's Mac, from 00:17 ET on Sunday 20 December 2026, four runs at a time, one CPU core each",
+ "code": "lp/ as in commit 899ff00, unchanged in 9edaa33 (the commit that froze PREREGISTRATION.md)",
+ "splits_read": "validation and every test split (evaluation scale 0.25)",
+ "analysis": "analysis/confirmatory (scripts/analyze.py), analysis/sensitivity_trained, analysis/exploratory_diagnostics, figures/"
+}

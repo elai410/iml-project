@@ -1,0 +1,9 @@
+{
+ "post": {
+  "thr": "thr=-:-:thresh",
+  "shallow_soft": "shallow_soft=-:shallow:soft",
+  "shallow_thr": "shallow_thr=-:shallow:thresh",
+  "mask_thr": "mask_thr=deeper:-:thresh"
+ },
+ "finished": "2026-12-20 23:48:48"
+}

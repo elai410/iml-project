@@ -1,0 +1,11 @@
+{
+ "id": "E3",
+ "person": "eddy",
+ "title": "Mac pilots of the exploratory round",
+ "kind": "exploratory (pilot)",
+ "status": "complete",
+ "ran": "Eddy's Mac, Sunday 20 December 2026, afternoon",
+ "code": "lp/ as in commit 12ca101 or later; every option is in config.json",
+ "splits_read": "every split, plus the dev splits (config splits=all); the round decided on validation and dev only (decision D-29)",
+ "analysis": "none beyond each run's summary.json"
+}

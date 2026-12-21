@@ -1,0 +1,11 @@
+{
+ "id": "E6",
+ "person": "eddy",
+ "title": "Training-depth grid: the main exploratory configuration trained on depths 1-2 and 1-3",
+ "kind": "exploratory",
+ "status": "complete",
+ "ran": "Eddy's Mac, evening of Sunday 20 December 2026",
+ "code": "lp/ as in commit 6c337d9 or later (training path unchanged through e9a4667)",
+ "splits_read": "validation, every test split and the dev splits, under each run's test-time variants",
+ "analysis": "analysis/ (scripts/analyze_explore.py)"
+}

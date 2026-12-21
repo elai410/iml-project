@@ -1,0 +1,5 @@
+run,status,arm,seed,steps,train_minutes,n_params,train_examples,notes,command
+anchor_rel_j0_s0,finished,anchor,0,18770,90.0,104116,,,"python -m lp.train --arm anchor --curriculum --curriculum_patience 3000 --dev --diag_n 0 --eval_every 1000 --jitter 0 --max_steps 20000 --minutes 90.0 --scale 0.25 --step_mults 1,2 --struct rel --out runs/anchor_rel_j0_s0"
+loop_rel_j0_s0,finished,loop,0,15385,90.0,52818,,,"python -m lp.train --arm loop --curriculum --curriculum_patience 3000 --dev --diag_n 0 --eval_every 1000 --jitter 0 --max_steps 20000 --minutes 90.0 --scale 0.25 --step_mults 1,2 --struct rel --out runs/loop_rel_j0_s0"
+oracle_j0_s0,finished,oracle,0,20000,35.6,43534,,,"python -m lp.train --arm oracle --curriculum --curriculum_patience 3000 --dev --diag_n 0 --eval_every 1000 --jitter 0 --max_steps 20000 --minutes 90.0 --scale 0.25 --step_mults 1,2 --out runs/oracle_j0_s0"
+oracle_j0_s1,finished,oracle,1,20000,36.0,43534,,,"python -m lp.train --arm oracle --curriculum --curriculum_patience 3000 --dev --diag_n 0 --eval_every 1000 --jitter 0 --max_steps 20000 --minutes 90.0 --scale 0.25 --seed 1 --step_mults 1,2 --out runs/oracle_j0_s1"

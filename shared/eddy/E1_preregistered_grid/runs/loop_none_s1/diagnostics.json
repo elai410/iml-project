@@ -1,0 +1,11 @@
+{
+ "A_in_range": {
+  "value_dependence": 0.15746039973364936
+ },
+ "B_longer": {
+  "value_dependence": 0.15086651888220481
+ },
+ "D_deeper_longer": {
+  "value_dependence": 0.15441349850334152
+ }
+}

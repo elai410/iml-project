@@ -1,0 +1,11 @@
+{
+ "A_in_range": {
+  "anchor_sensitivity": 0.019026789665222168
+ },
+ "B_longer": {
+  "anchor_sensitivity": 0.017671883886105546
+ },
+ "D_deeper_longer": {
+  "anchor_sensitivity": 0.021291162766201396
+ }
+}

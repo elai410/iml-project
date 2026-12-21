@@ -1,0 +1,77 @@
+{
+ "steps": 3899,
+ "train_seconds": 300.1,
+ "steps_per_sec": 12.99,
+ "n_params": 45262,
+ "selected_val_score": 0.8309949999999999,
+ "curriculum": [
+  {
+   "step": 196,
+   "depth": 2,
+   "reason": "passed"
+  },
+  {
+   "step": 243,
+   "depth": 3,
+   "reason": "passed"
+  },
+  {
+   "step": 357,
+   "depth": 4,
+   "reason": "passed"
+  }
+ ],
+ "splits": {
+  "val@1T": {
+   "acc": 0.965,
+   "node_acc": 0.9809,
+   "by_depth": {
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 0.995,
+    "5": 0.83
+   }
+  },
+  "val@2T": {
+   "acc": 0.967,
+   "node_acc": 0.9797,
+   "by_depth": {
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 0.835
+   }
+  },
+  "dev_d8@1T": {
+   "acc": 0.23,
+   "node_acc": 0.7333,
+   "by_depth": {
+    "8": 0.23
+   }
+  },
+  "dev_d8@2T": {
+   "acc": 0.255,
+   "node_acc": 0.7372,
+   "by_depth": {
+    "8": 0.255
+   }
+  },
+  "dev_d12@1T": {
+   "acc": 0.1325,
+   "node_acc": 0.6265,
+   "by_depth": {
+    "12": 0.1325
+   }
+  },
+  "dev_d12@2T": {
+   "acc": 0.125,
+   "node_acc": 0.6276,
+   "by_depth": {
+    "12": 0.125
+   }
+  }
+ },
+ "diagnostics": {}
+}
