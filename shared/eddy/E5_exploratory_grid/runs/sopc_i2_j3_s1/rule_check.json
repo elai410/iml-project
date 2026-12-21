@@ -1,0 +1,54 @@
+{
+ "run": "sopc_i2_j3_s1",
+ "shape": "none",
+ "orientation": 1,
+ "left_head": 1,
+ "entries": 210,
+ "differ": 5,
+ "differences": [
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -3,
+   "key": "CLS",
+   "p": 0.5361
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -3,
+   "key": "CLS",
+   "p": 0.7461
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -2,
+   "key": "CLS",
+   "p": 0.8717
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -1,
+   "key": "CLS",
+   "p": 0.9337
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -1,
+   "key": "op",
+   "p": 0.5464
+  }
+ ],
+ "ambiguous_at_one_half": 0,
+ "operator_cells": 147,
+ "operator_cells_wrong": 0,
+ "min_p_true_value": 0.9738
+}

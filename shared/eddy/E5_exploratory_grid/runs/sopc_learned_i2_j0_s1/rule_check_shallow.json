@@ -1,0 +1,198 @@
+{
+ "run": "sopc_learned_i2_j0_s1",
+ "shape": "shallow",
+ "orientation": 1,
+ "left_head": 0,
+ "entries": 210,
+ "differ": 23,
+ "differences": [
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -3,
+   "key": "CLS",
+   "p": 0.9328
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -2,
+   "key": "CLS",
+   "p": 0.9328
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -2,
+   "key": "op",
+   "p": 0.7301
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -1,
+   "key": "CLS",
+   "p": 0.9328
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -1,
+   "key": "op",
+   "p": 0.7301
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 0,
+   "key": "CLS",
+   "p": 0.9328
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 0,
+   "key": "op",
+   "p": 0.8184
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 1,
+   "key": "CLS",
+   "p": 0.6595
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 1,
+   "key": "op",
+   "p": 0.2071
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 1,
+   "key": "num",
+   "p": 0.9997
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "op",
+   "p": 0.9943
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 2,
+   "key": "op",
+   "p": 0.995
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 3,
+   "key": "op",
+   "p": 0.995
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": ")",
+   "p": 0.688
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "op",
+   "p": 0.9997
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "num",
+   "p": 0.0
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 1,
+   "key": "num",
+   "p": 0.9996
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 2,
+   "key": "op",
+   "p": 0.9769
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 2,
+   "key": "num",
+   "p": 1.0
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 3,
+   "key": "op",
+   "p": 0.9675
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "op",
+   "p": 0.9943
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 2,
+   "key": "op",
+   "p": 0.995
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 3,
+   "key": "op",
+   "p": 0.995
+  }
+ ],
+ "ambiguous_at_one_half": 0,
+ "operator_cells": 147,
+ "operator_cells_wrong": 0,
+ "min_p_true_value": 0.9997
+}

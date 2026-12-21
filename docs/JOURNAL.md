@@ -6,6 +6,20 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
 
 ---
 
+### 2026-12-20, 21:36 ET: E5 complete; writeup scope; Helen's repository (Eddy; Claude did the work)
+
+- E5 finished (all 21 runs) by about 20:40 ET; copied from the Mac with paths rewritten, logs, the
+  runner's archive and per-variant per-operator files left out; `analysis/` replaces `analysis_partial/`.
+  Rule checks rerun with the head-order check.
+- ORACLE with the circuit executor: its operator tables are right in every cell but soft; hardened at test
+  time with `scripts/harden_tables.py` (new), it answers every expression of Test D, Test E and the
+  complete trees. One seed; exploratory (`docs/CLAIMS.md` P-8).
+- Eddy, 21:31: the writeup focuses on the run he named; exploratory results go in only if meaningful and
+  after he confirms them (D-34). Eddy, 21:32: Helen's runs, in github.com/SavagePancake/stt-nested-arithmetic,
+  will be in the writeup; read as data: STT, Transformer, recurrence only, LSTM on mod-5 nested
+  arithmetic, length generalization; no HSTT results there.
+- Open: which run the writeup centres on.
+
 ### 2026-12-20, 20:50 ET: Shared repository set up (Eddy; Claude did the work)
 
 Eddy asked for a repository that he, Helen and their agents can all pull from to write the paper, with

@@ -1,0 +1,662 @@
+{
+ "run": "sopc_j0_s1",
+ "shape": "shallow",
+ "orientation": 1,
+ "left_head": 0,
+ "entries": 210,
+ "differ": 81,
+ "differences": [
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -3,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -3,
+   "key": "op",
+   "p": 0.5779
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -2,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -2,
+   "key": "op",
+   "p": 0.5779
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -1,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -1,
+   "key": "op",
+   "p": 0.5779
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 0,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 0,
+   "key": "op",
+   "p": 0.5779
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 1,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 2,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 3,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": -3,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": -2,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": -1,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 1,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 2,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 3,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -3,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -3,
+   "key": "(",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -3,
+   "key": ")",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -3,
+   "key": "op",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -3,
+   "key": "num",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -2,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -2,
+   "key": "(",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -2,
+   "key": ")",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -2,
+   "key": "op",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -2,
+   "key": "num",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -1,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -1,
+   "key": "(",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -1,
+   "key": ")",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -1,
+   "key": "op",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -1,
+   "key": "num",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "(",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": ")",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "op",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "num",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 1,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 1,
+   "key": ")",
+   "p": 0.5005
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 2,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 0,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 3,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 0,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 1,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 2,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 3,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": -3,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": -3,
+   "key": "op",
+   "p": 0.5548
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": -2,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": -2,
+   "key": "op",
+   "p": 0.5548
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": -1,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": -1,
+   "key": "op",
+   "p": 0.5548
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "op",
+   "p": 0.609
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 1,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 2,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "right",
+   "depth_difference": 3,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -3,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -3,
+   "key": "(",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -3,
+   "key": ")",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -3,
+   "key": "op",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -3,
+   "key": "num",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -2,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -2,
+   "key": "(",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -2,
+   "key": ")",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -2,
+   "key": "op",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -2,
+   "key": "num",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -1,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -1,
+   "key": "(",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -1,
+   "key": ")",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -1,
+   "key": "op",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": -1,
+   "key": "num",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "(",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": ")",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "op",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 0,
+   "key": "num",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 1,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 1,
+   "key": ")",
+   "p": 0.5005
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 2,
+   "key": "CLS",
+   "p": 0.5
+  },
+  {
+   "head": 1,
+   "query": "CLS",
+   "direction": "right",
+   "depth_difference": 3,
+   "key": "CLS",
+   "p": 0.5
+  }
+ ],
+ "ambiguous_at_one_half": 1589,
+ "operator_cells": 147,
+ "operator_cells_wrong": 0,
+ "min_p_true_value": 0.9995
+}

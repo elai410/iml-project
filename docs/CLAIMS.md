@@ -3,7 +3,9 @@
 Each claim names its evidence: a section of `FINDINGS.md` (generated from the files) or a file. The
 status says how strong the evidence is. This file holds no numbers of its own, so it cannot drift from
 the data; if a table in `FINDINGS.md` changes, check the claims that point to it. Exploratory claims
-were checked against every row they cover on 20 December, evening; E5's ablations were still running.
+were checked against every row they cover on 20 December, evening, with E5 complete. Eddy decides which
+exploratory results, if any, go into the writeup (20 December, 21:31); until then they are stored, not
+included.
 
 Status labels: **confirmatory** (preregistered test), **exploratory, seeds** (several seeds, test
 splits, designed after E1), **exploratory, pilot** (one seed, dev or far splits), **open**.
@@ -44,7 +46,7 @@ into training) or the nesting mask, answers every expression of every test split
 depths 12 and 16 included, for every seed of every such configuration in E5: `sopc_i2_j0`,
 `sopc_j0`, `sopc_i2_j3` (E1's step jitter), `sopc_noaux_i2_j0`, `sopc_shallow_i2_j0`,
 `sopc_deeper_j0`. Evidence: 3.1, and the per-seed values in
-`shared/eddy/E5_exploratory_grid/analysis_partial/arms.csv`. Status: exploratory, seeds.
+`shared/eddy/E5_exploratory_grid/analysis/arms.csv`. Status: exploratory, seeds.
 
 **X2. Training on depths 1 to 2 is enough for X1.** The same configuration trained only on depths 1 to
 2, or 1 to 3, under the shallow prior or the mask with threshold programs, answers every expression of
@@ -101,8 +103,8 @@ assume the bracket count's sign, break it.** Evidence: 3.3 (`sop_circ_init-2_lea
 executor fail far out under every variant. The same model fine-tuned with discrete programs
 (straight-through) and read under the prior comes close to exact at depth 12 and stays high at depth
 32. Evidence: 3.3 (`sop_geo_given_s0`, `sop_geo_given_j0_s0`; `sop_geo_given_j0_st_ft_s0`,
-`sop_geo_given_j0_st_ft5_s0`). Status: exploratory, pilot; E5's `sop_mlp_i2` tests the soft-trained
-case with seeds.
+`sop_geo_given_j0_st_ft5_s0`). Status: exploratory; with seeds, E5's `sop_mlp_i2`
+(2 seeds, soft-trained) also fails far out under every variant (3.1).
 
 **P-6. Too little data breaks it.** With a fixed pool of 25 templates (200 expressions) the prior does
 not rescue the run; with 100 templates (800 expressions) it does. Evidence: 3.3 and 3.4
@@ -110,8 +112,15 @@ not rescue the run; with 100 templates (800 expressions) it does. Evidence: 3.3 
 
 **P-7. Content routing with the circuit executor does not extrapolate.** The VIS compiler (routing
 that reads content, depth-relative bias) with the circuit executor is near chance at depth 12 on the dev
-split. Evidence: 3.3 (`vis_rel_given_j0_circuit_s0`). Status: exploratory, pilot; E5's `visc` tests it
-with seeds.
+split. Evidence: 3.3 (`vis_rel_given_j0_circuit_s0`). Status: exploratory; with seeds, E5's `visc` (2 seeds) is
+near chance far out on the test splits (3.1).
+
+**P-8. The executor's arithmetic must be discrete too.** ORACLE with the circuit executor, given the true
+parse, picks the right value in every operator-table cell but keeps the tables soft. As trained it falls
+short far out and on complete trees; with its tables hardened at test time (each cell one-hot on its own
+largest entry, no retraining) it answers every expression of those splits. Evidence: 3.1 (rows
+`oraclec_j0`, variants `base` and `hardtables`) and `runs/oraclec_j0_s0/summary_hardtables.json`
+(`tables_before`). Status: exploratory, one seed, test-time change.
 
 ## What these results do not show
 
@@ -125,11 +134,14 @@ with seeds.
 - The circuit executor's structure (combine two children through a table) is itself a strong prior.
 - Exploratory results are not preregistered; their intervals are not adjusted for the number of
   variants tried.
-- E5 is partial: the content-routing ablation with the circuit executor (`visc`), the MLP-executor
-  ablation (`sop_mlp_i2`) and ORACLE with the circuit (`oraclec`) are pending.
 
 ## Open
 
 - **O1. The framing.** D-26 proposed a framing from E1 alone; X1 to X6 change what the paper can say.
   For Eddy and Helen.
 - **O2. Helen's design.** Whether a second architecture with relative state supports the hypothesis.
+  Helen's repository (github.com/SavagePancake/stt-nested-arithmetic, commit `9ab55ce`, 19 December)
+  holds STT, Transformer, recurrence-only and LSTM runs on a different task (mod 5, operator precedence,
+  a value at every token, length generalization); HSTT is in her code but has no results there.
+- **O3. What goes into the writeup.** Eddy, 20 December 21:31: the writeup focuses on the run he named;
+  exploratory results only if meaningful and only after he confirms them.

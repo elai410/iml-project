@@ -7,7 +7,7 @@
 | Code | `lp/` as in commit `4db23e3` or later; the training path is unchanged through `e9a4667`. The arm definitions are in `scripts/make_explore_grid.py`; `run_settings.csv` rebuilds each run's command. |
 | Splits read | Validation, every test split and the dev splits, under each run's test-time variants. These configurations had not been evaluated on the test splits before this grid (decision D-29). |
 | Budget | E1's protocol (curriculum with patience 3,000, scale 0.25, validation every 1,000 steps, at most 20,000 updates, budgets T and 2T), a 150-minute cap, and no step jitter except the `j3` runs (jitter 3, as in E1). |
-| Status | Partial copy. The ablations `visc` (2 seeds), `sop_mlp_i2` (2 seeds) and `oraclec` (1 seed) were still running when it was made; they join this folder when the grid ends. |
+| Status | Complete: all 21 runs finished by about 20:40 ET on 20 December. Per-operator files of the test-time variants (`per_node_<variant>.csv.gz`) and the runner's own archive were left out to keep the folder small; every per-item file is here. `grid.json` is the grid as run, `grid_status.json` the runner's record. |
 
 ## The configurations
 
@@ -24,9 +24,9 @@ starts at -2, so a relation never met in training stays a non-match.
 | `sopc_deeper_j0` | `sopc` with the nesting mask built into training | 2 | thr, arg |
 | `sopc_learned_i2_j0` | `sopc_i2` with the learned nesting counter | 2 | thr, shallow_soft, shallow_thr, mask_thr |
 | `sopc_noaux_i2_j0` | `sopc_i2` without the subexpression loss | 2 | thr, shallow_soft, shallow_thr, mask_thr |
-| `visc_j0` (running) | the content compiler (VIS, depth-relative bias) with the circuit executor | 2 | none |
-| `sop_mlp_i2_j0` (running) | `sopc_i2` with the MLP executor instead of the circuit | 2 | shallow_soft, mask_soft, shallow_arg |
-| `oraclec_j0` (running) | the circuit executor given the true parse | 1 | none |
+| `visc_j0` | the content compiler (VIS, depth-relative bias) with the circuit executor | 2 | none |
+| `sop_mlp_i2_j0` | `sopc_i2` with the MLP executor instead of the circuit | 2 | shallow_soft, mask_soft, shallow_arg |
+| `oraclec_j0` | the circuit executor given the true parse | 1 | `hardtables`, added afterwards (`scripts/harden_tables.py`) |
 
 A variant changes the trained model at test time only, with no retraining (`scripts/evaluate.py`):
 
@@ -45,8 +45,10 @@ A variant changes the trained model at test time only, with no retraining (`scri
 | --- | --- |
 | `runs/<run>/summary_<variant>.json`, `per_item_<variant>.csv.gz` | the run under that variant, every split, T and 2T |
 | `runs/<run>/post_done.json` | the variants evaluated and when the run finished (time in UTC, the Mac's clock) |
-| `analysis_partial/` | `scripts/analyze_explore.py` on the finished runs only: budget chosen per run and variant on validation depth 5, two-level bootstrap intervals |
-| `runs/<run>/rule_check[_shallow].json` | the program read as a rule, without and with the shallow prior (`scripts/read_rule.py`; made in the cloud on 20 December for `sopc_i2_j0` seeds 0 to 2 and `sopc_j0_s0`) |
+| `analysis/` | `scripts/analyze_explore.py` on all 21 runs: budget chosen per run and variant on validation depth 5, two-level bootstrap intervals |
+| `runs/oraclec_j0_s0/summary_hardtables.json`, `per_item_hardtables.csv.gz`, `far_hardtables.json` | ORACLE's operator tables hardened at test time (each cell one-hot on its own largest entry), no retraining; `tables_before` records how sharp the tables were |
+| `runs/<run>/far_<variant>.json` | answers at depths 16, 24 and 32 for the discrete variants (`scripts/eval_far.py`) |
+| `runs/<run>/rule_check[_shallow].json` | the program read as a rule, without and with the shallow prior (`scripts/read_rule.py`, rerun with the head-order check on 20 December) |
 
 ## Reproduce
 

@@ -1,0 +1,8 @@
+{
+ "post": {
+  "shallow_soft": "shallow_soft=-:shallow:soft",
+  "mask_soft": "mask_soft=deeper:-:soft",
+  "shallow_arg": "shallow_arg=-:shallow:argmax"
+ },
+ "finished": "2026-12-21 01:23:35"
+}

@@ -1,0 +1,128 @@
+{
+ "sopc_i2_j0_s0": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 42.1,
+  "finished": "2026-12-20 23:28:04"
+ },
+ "sopc_i2_j0_s1": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 41.1,
+  "finished": "2026-12-20 23:26:59"
+ },
+ "sopc_i2_j0_s2": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 42.4,
+  "finished": "2026-12-20 23:28:19"
+ },
+ "sopc_shallow_i2_j0_s0": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 38.6,
+  "finished": "2026-12-20 23:24:33"
+ },
+ "sopc_shallow_i2_j0_s1": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 21.2,
+  "finished": "2026-12-20 23:45:45"
+ },
+ "sopc_j0_s0": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 21.9,
+  "finished": "2026-12-20 23:48:50"
+ },
+ "sopc_j0_s1": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 22.7,
+  "finished": "2026-12-20 23:50:45"
+ },
+ "sopc_j0_s2": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 21.8,
+  "finished": "2026-12-20 23:50:05"
+ },
+ "sopc_deeper_j0_s0": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 18.4,
+  "finished": "2026-12-21 00:04:11"
+ },
+ "sopc_deeper_j0_s1": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 18.9,
+  "finished": "2026-12-21 00:07:46"
+ },
+ "sopc_i2_j3_s0": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 27.4,
+  "finished": "2026-12-21 00:17:32"
+ },
+ "sopc_i2_j3_s1": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 26.7,
+  "finished": "2026-12-21 00:17:27"
+ },
+ "sopc_learned_i2_j0_s0": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 21.5,
+  "finished": "2026-12-21 00:25:42"
+ },
+ "sopc_learned_i2_j0_s1": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 18.9,
+  "finished": "2026-12-21 00:26:42"
+ },
+ "sopc_noaux_i2_j0_s0": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 17.3,
+  "finished": "2026-12-21 00:34:43"
+ },
+ "sopc_noaux_i2_j0_s1": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 17.4,
+  "finished": "2026-12-21 00:34:53"
+ },
+ "visc_j0_s0": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 69.4,
+  "finished": "2026-12-21 01:35:07"
+ },
+ "visc_j0_s1": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 68.4,
+  "finished": "2026-12-21 01:35:07"
+ },
+ "sop_mlp_i2_j0_s0": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 48.9,
+  "finished": "2026-12-21 01:23:36"
+ },
+ "sop_mlp_i2_j0_s1": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 49.2,
+  "finished": "2026-12-21 01:24:06"
+ },
+ "oraclec_j0_s0": {
+  "state": "done",
+  "exit": 0,
+  "minutes": 5.2,
+  "finished": "2026-12-21 01:28:46"
+ }
+}

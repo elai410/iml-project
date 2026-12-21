@@ -57,7 +57,7 @@ def variants_of(d: Path):
         out["base"] = d / "per_item.csv.gz"
     for f in sorted(d.glob("per_item_*.csv.gz")):
         tag = re.sub(r"^per_item_|\.csv\.gz$", "", f.name)
-        if tag != "pilot":
+        if tag != "pilot" and not tag.startswith("far_"):    # far-depth files have their own format
             out[tag] = f
     return out
 

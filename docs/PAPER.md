@@ -9,6 +9,14 @@
   restriction on AI.
 - Groups of up to three people.
 
+## What goes in
+
+- Eddy, 20 December 21:31: the writeup focuses on the run he named; results from the exploratory
+  round go in only if they are meaningful and only after Eddy confirms each one. Everything else stays
+  stored here, out of the writeup.
+- Helen's runs will be in the writeup (Eddy, 21:32). Her repository:
+  github.com/SavagePancake/stt-nested-arithmetic.
+
 ## Who writes what
 
 - Main text: Eddy and Helen, without AI.

@@ -1,0 +1,46 @@
+{
+ "run": "sopc_shallow_i2_j0_s1",
+ "shape": "shallow",
+ "orientation": 1,
+ "left_head": 1,
+ "entries": 210,
+ "differ": 4,
+ "differences": [
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -3,
+   "key": "CLS",
+   "p": 0.7191
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -2,
+   "key": "CLS",
+   "p": 0.8212
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": -1,
+   "key": "CLS",
+   "p": 0.911
+  },
+  {
+   "head": 1,
+   "query": "op",
+   "direction": "left",
+   "depth_difference": 0,
+   "key": "CLS",
+   "p": 0.911
+  }
+ ],
+ "ambiguous_at_one_half": 0,
+ "operator_cells": 147,
+ "operator_cells_wrong": 0,
+ "min_p_true_value": 0.9535
+}

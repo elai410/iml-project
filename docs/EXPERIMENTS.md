@@ -12,9 +12,9 @@ Every result set in `shared/`, what it was for, and how the sets differ. Each se
 | E2 | Eddy | exploratory pilots | structure-only programs, circuit executor, priors, discrete programs, learned counter, training depth, training-set size | validation, dev | 1 | `shared/eddy/E2_cloud_pilots` |
 | E3 | Eddy | exploratory pilots | first structure-only pointer runs on the Mac, with a VIS reference | validation, dev, all test splits | 1 | `shared/eddy/E3_mac_pilots` |
 | E4 | Eddy | exploratory reference | E1 arms (ANCHOR, LOOP, ORACLE) retrained without step jitter | validation, dev, all test splits | 1 or 2 | `shared/eddy/E4_reference_runs_no_jitter` |
-| E5 | Eddy | exploratory | the configuration chosen in E2 and its ablations, with seeds, on the test splits | validation, dev, all test splits | 2 or 3 | `shared/eddy/E5_exploratory_grid` (partial until the grid ends) |
+| E5 | Eddy | exploratory | the configuration chosen in E2 and its ablations, with seeds, on the test splits | validation, dev, all test splits | 1 to 3 | `shared/eddy/E5_exploratory_grid` |
 | E6 | Eddy | exploratory | the same configuration trained on depths 1 to 2 and 1 to 3 | validation, dev, all test splits | 3 | `shared/eddy/E6_training_depth_grid` |
-| Helen's sets | Helen | her call | her experiment | her call | her call | `shared/helen/` |
+| Helen's runs | Helen | her call | STT vs Transformer vs recurrence only vs LSTM on nested arithmetic mod 5 (her repository) | her test lengths 31 to 255 | 3 | github.com/SavagePancake/stt-nested-arithmetic; `shared/helen/` when she adds them |
 
 ## Order of events
 
@@ -62,6 +62,14 @@ differs. Helen's column is hers to fill in, per result set.
 | Evaluation | every split in `lp/data.py` `default_splits(0.25)`, data seed 1234; budgets T and 2T | |
 | Scoring | `scripts/analyze.py` (two-level bootstrap) | |
 | Changes after seeing test numbers | made into a new, labelled design | |
+
+What Helen's repository shows as of commit `9ab55ce` (19 December), from its README and run files: a
+different task (digits 0 to 4, mod 5, `+ - *` with precedence or `+ -` only, brackets nested at random,
+a label at every digit or `)` giving the innermost open bracket's value so far); generalization in
+length (train length 31, test 31, 63, 127, 255; depth grows with length); causal models matched at about
+120,700 parameters (STT, a Transformer without positional encoding, recurrence only, LSTM); 3,000 AdamW
+steps of 64 sequences; 3 seeds; token accuracy, whole-value accuracy and accuracy by bracket depth. HSTT
+(`stack`) is in her code but has no results in the repository.
 
 Designs the protocol note suggested for Helen, from her earlier STT and HSTT work (the choice was
 always hers): STT as published (an absolute recurrent state, which the hypothesis predicts will fail
