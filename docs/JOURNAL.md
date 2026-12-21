@@ -6,6 +6,19 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
 
 ---
 
+### 2026-12-21, 03:34 ET: Paper-style analysis and interpretation for the supplement (Eddy; Claude did the work)
+
+- Eddy, 03:24: "push it to the repo with a research paper style scientific analysis and interpretation".
+  `docs/ANALYSIS.md`, written by `scripts/write_analysis.py`, which reads every number from the result
+  files: abstract, question, experiments, results (E1, the exploratory diagnosis in E5, E7's replication
+  and deeper test), interpretation, limitations, what the proposal's aim still needs, conclusion.
+- Its reading, for Eddy and Helen to accept or change: the model generalizes only in its exact form; the
+  proposal's constraint (routing blind to operand values) was not sufficient; what works supplies the
+  nesting level and makes the steps exact, which puts it on the built-in side of the gap the proposal
+  described; soft steps accumulate error that accuracy hides. The writeup decides how much of this it
+  uses; D-38 and D-39 in `docs/DECISIONS.md` are still proposals.
+- `docs/DECISIONS.md` gained D-38 to D-40; `CLAUDE.md` lists `docs/RELATED_WORK.md` and `docs/ANALYSIS.md`.
+
 ### 2026-12-21, 00:52 ET: E7 complete, every prediction supported; related work (Eddy; Claude did the work)
 
 - E7, the preregistered replication of the exploratory result: five new seeds of `sopc_i2_j0` on new

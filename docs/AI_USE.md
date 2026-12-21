@@ -25,6 +25,8 @@ The course allows AI everywhere except in writing the main text.
 - Wrote E7's preregistration and its amendment (at Eddy's request, 20 and 21 December), ran E7, and
   searched the literature for `docs/RELATED_WORK.md` (papers read through automatic summaries of their
   full text or in excerpts; every DOI checked).
+- Wrote `docs/ANALYSIS.md`, a paper-style analysis and interpretation for the supplement, and
+  `scripts/write_analysis.py`, which fills in every number from the result files (21 December).
 
 **What Eddy did:** the project idea and proposal; the goals and the direction of the work, including
 the decision to run a broad exploratory round (D-28); approval of decisions; his computer ran the

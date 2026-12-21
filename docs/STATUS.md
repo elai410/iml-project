@@ -22,6 +22,7 @@ Updated Monday 21 December 2026, 00:52 ET. Keep this page short and current; his
 - [x] E7, the preregistered replication of the exploratory result, with the deeper-expressions
   amendment: complete, every prediction supported in 5 of 5 runs (21 December, 00:46 ET).
 - [x] Related work: `docs/RELATED_WORK.md` (21 December, 00:36 ET).
+- [x] Paper-style analysis and interpretation for the supplement: `docs/ANALYSIS.md` (21 December).
 - [x] Writeup scope (Eddy, 21:31 and 21:53): both experiments, Helen's prioritized (D-37); Eddy's side
   is E1, the overnight grid (D-35). Exploratory results go in only if meaningful and only after Eddy
   confirms them.

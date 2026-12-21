@@ -35,6 +35,8 @@ attention-free executor follows them) and looped Transformers. Details: Helen's 
 | `docs/PAPER.md` | the writeup's requirements and a map from each required section to the facts |
 | `docs/AI_USE.md` | a record of how AI was used, for the writeup's statement on AI use |
 | `docs/REFERENCES.md` | related work, with what has and has not been checked |
+| `docs/RELATED_WORK.md` | where the results sit in the 2026 literature, with checked references |
+| `docs/ANALYSIS.md` | a paper-style analysis and interpretation of E1, E5 to E7 for the supplement, written by `scripts/write_analysis.py` |
 | `shared/README.md` | the result folders and their file formats |
 | `PREREGISTRATION.md` | the confirmatory design of E1, frozen before it ran |
 
