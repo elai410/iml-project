@@ -1,7 +1,10 @@
 __pycache__/
 *.pyc
-runs/
-results/
+# local working folders (shared results live in shared/ and are tracked)
+/runs/
+/results/
+/data/
 *.pt
+!shared/**/*.pt
 .pytest_cache/
 .venv/

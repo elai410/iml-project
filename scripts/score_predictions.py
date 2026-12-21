@@ -1,6 +1,6 @@
 """Turn predictions from any model into a run folder that scripts/analyze.py reads.
 
-  python scripts/score_predictions.py --pred preds.csv --name stt_s0 --out runs/partner \\
+  python scripts/score_predictions.py --pred preds.csv --name stt_s0 --out runs/helen \\
       --n_params 152000 --notes "STT, 2 layers, d=64, 16k updates of 64"
 
 --pred       CSV with columns split, idx, pred (the predicted answer, 0 to 6). Optional

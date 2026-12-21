@@ -7,7 +7,8 @@ as in threshold programs) for the rows the circuit executor reads (operators and
 compares every entry with the parse rule of fully parenthesized infix under the given
 counter: an operator's left head matches a number at its own level or an operator one level
 deeper, on its left; its right head the same on its right; CLS matches an operator one level
-deeper on its right. Also checks the circuit executor's operator tables against arithmetic
+deeper on its right. Either head may be the left one; the order that fits better is reported
+as left_head, and the operator tables are checked in that order. Also checks the circuit executor's operator tables against arithmetic
 modulo p. Writes rule_check[_<shape>].json in the run folder.
 """
 from __future__ import annotations
@@ -31,9 +32,9 @@ TY = {n: i for i, n in enumerate(TYPES)}
 DIRS = {0: "left", 2: "right"}
 
 
-def parse_rule(head: int, qtype: int, direction: int, dc: int, ktype: int) -> bool:
+def parse_rule(head: int, qtype: int, direction: int, dc: int, ktype: int, left_head: int = 0) -> bool:
     if qtype == TY["op"]:
-        side = 0 if head == 0 else 2
+        side = 0 if head == left_head else 2
         return direction == side and ((ktype == TY["num"] and dc == 0) or (ktype == TY["op"] and dc == 1))
     return direction == 2 and ktype == TY["op"] and dc == 1   # CLS
 
@@ -51,19 +52,25 @@ def check(run: str, shape: str | None = None) -> dict:
     # a learned counter may count depth with either sign: read the orientation off the CLS row (CLS has a
     # child and no parent; its strongest match with an operator on its right lies on the children's side)
     sign = 1 if int(P[:, TY["CLS"], 2, :2 * K + 1, TY["op"]].max(0).values.argmax()) >= K else -1
-    differ, n = [], 0
     keys = (TY["CLS"], TY["("], TY[")"], TY["op"], TY["num"])
-    for head, q, d, b, k in itertools.product(range(P.shape[0]), (TY["op"], TY["CLS"]), (0, 2), range(2 * K + 1), keys):
-        if q == TY["CLS"] and d == 0:
-            continue                                         # nothing lies left of CLS
-        dc = b - K
-        learned = bool(P[head, q, d, b, k] >= 0.5)
-        n += 1
-        if learned != parse_rule(head, q, d, sign * dc, k):
-            differ.append({"head": head, "query": TYPES[q], "direction": DIRS[d], "depth_difference": dc,
-                           "key": TYPES[k], "p": round(float(P[head, q, d, b, k]), 4)})
+
+    def compare(left_head: int):
+        differ, n = [], 0
+        for head, q, d, b, k in itertools.product(range(P.shape[0]), (TY["op"], TY["CLS"]), (0, 2), range(2 * K + 1), keys):
+            if q == TY["CLS"] and d == 0:
+                continue                                     # nothing lies left of CLS
+            dc = b - K
+            learned = bool(P[head, q, d, b, k] >= 0.5)
+            n += 1
+            if learned != parse_rule(head, q, d, sign * dc, k, left_head):
+                differ.append({"head": head, "query": TYPES[q], "direction": DIRS[d], "depth_difference": dc,
+                               "key": TYPES[k], "p": round(float(P[head, q, d, b, k]), 4)})
+        return differ, n
+
+    # either head may take the left child; the executor's operator tables then follow the same order
+    (differ, n), left_head = min(((compare(h), h) for h in (0, 1)), key=lambda t: (len(t[0][0]), t[1]))
     out = {"run": os.path.basename(os.path.normpath(run)), "shape": sb.shape, "orientation": sign,
-           "entries": n, "differ": len(differ),
+           "left_head": left_head, "entries": n, "differ": len(differ),
            "differences": differ, "ambiguous_at_one_half": int(((P - 0.5).abs() < 1e-6).sum())}
     ex = getattr(model, "executor", None)
     if hasattr(ex, "W"):
@@ -72,7 +79,7 @@ def check(run: str, shape: str | None = None) -> dict:
         ops = [lambda x, y: (x + y) % p, lambda x, y: (x - y) % p, lambda x, y: (x * y) % p]
         wrong, pmin = 0, 1.0
         for o, x, y in itertools.product(range(3), range(p), range(p)):
-            z = ops[o](x, y)
+            z = ops[o](x, y) if left_head == 0 else ops[o](y, x)   # x arrives through head 0
             wrong += int(int(W[o, x, y].argmax()) != z)
             pmin = min(pmin, float(W[o, x, y, z]))
         out.update({"operator_cells": 3 * p * p, "operator_cells_wrong": wrong, "min_p_true_value": round(pmin, 4)})
