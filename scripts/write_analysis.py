@@ -114,7 +114,8 @@ LADDER = [
     ("sopc_noaux_i2_j0", "thr", "Trained without the subexpression loss; routing read exactly, no prior"),
     ("visc_j0", "base", "Content router (reads the tokens, as VIS does) with the circuit executor"),
     ("sop_mlp_i2_j0", "shallow_arg", "Structure-only router with the MLP executor; routing read exactly (argmax) under the prior"),
-    ("sopc_learned_i2_j0", None, "Nesting level learned instead of given (with the subexpression loss); best of its readings"),
+    ("sopc_learned_i2_j0", "thr", "Nesting level learned instead of given (with the subexpression loss); routing read exactly, no prior"),
+    ("sopc_learned_i2_j0", "root_thr", "The same, under the root-oriented prior, which takes the counter's sign from the expression"),
     ("oraclec_j0", "base", "True parse given, circuit executor, tables as trained"),
     ("oraclec_j0", "hardtables", "True parse given, circuit executor, tables made exact"),
 ]
@@ -132,6 +133,30 @@ def load_e5() -> dict:
         return float(r["mean"]), sum(x >= 0.9995 for x in seeds), len(seeds), var
 
     return {(arm, var): get(arm, var) for arm, var, _ in LADDER}
+
+
+def load_e5_unseen() -> dict | None:
+    files = sorted((E5 / "runs").glob("sopc*/unseen_relations.json"))
+    if not files:
+        return None
+
+    def ident(x):
+        return (x["head"], x["query"], x["direction"], x["depth_difference"], x["key"])
+    out = defaultdict(list)
+    for f in files:
+        u = json.load(open(f))
+        dd = u["depths"]
+        base = {ident(x) for x in dd["8"]["unseen_relations"]}
+        out["train"].append(u["train_relations"])
+        out["rel8"].append(dd["8"]["relations"])
+        out["unseen8"].append(dd["8"]["unseen"])
+        out["new"].append(max(len({ident(x) for x in dd[k]["unseen_relations"]} - base) for k in ("12", "32")))
+        if f.parent.name.startswith("sopc_i2_j0_s"):  # the main configuration, read with the prior at test time
+            out["no_prior"].append(dd["8"]["unseen_matching_no_prior"])
+            out["shallow"].append(dd["8"]["unseen_matching_shallow_prior"])
+    out["n"] = len(files)
+    out["n_main"] = len(out["shallow"])
+    return dict(out)
 
 
 def load_e2_unseen() -> dict:
@@ -184,7 +209,11 @@ def load_e7() -> dict:
 # ------------------------------------------------------------------ the document
 def main():
     e1, e5, e2c, e7 = load_e1(), load_e5(), load_e2_counter(), load_e7()
-    un, ht = load_e2_unseen(), load_e1_height()
+    un, ht, u5 = load_e2_unseen(), load_e1_height(), load_e5_unseen()
+    far_learned = {}
+    for f in sorted((E5 / "runs").glob("sopc_learned_i2_j0_s*/far_root_thr.json")):
+        j = json.load(open(f))
+        far_learned[f.parent.name] = [j[k]["acc"] for k in ("far_d16", "far_d24", "far_d32")]
     con = e1["con"]
     lmin, lmax = min(e1["learned"].values()), max(e1["learned"].values())
     o2t = e1["oracle_2t"]
@@ -218,7 +247,8 @@ def main():
     m_sthr = lad[("sopc_i2_j0", "shallow_thr")]
     m_visc = lad[("visc_j0", "base")]
     m_mlp = lad[("sop_mlp_i2_j0", "shallow_arg")]
-    m_learn = lad[("sopc_learned_i2_j0", None)]
+    m_lthr = lad[("sopc_learned_i2_j0", "thr")]
+    m_lroot = lad[("sopc_learned_i2_j0", "root_thr")]
     m_or_soft = lad[("oraclec_j0", "base")]
     m_or_hard = lad[("oraclec_j0", "hardtables")]
     c_thr = {k: e2c[("thr", k)] for k in ("dev_d8", "dev_d12", "far_d16", "far_d24", "far_d32")}
@@ -250,9 +280,11 @@ def main():
         "nesting, given the nesting level, with a prior that settles relations absent from training, a "
         "table-based executor and routing read exactly at test time answered every expression at depths 12 and "
         f"16. Each piece mattered: without the prior, {m_thr[1]} of its {m_thr[2]} runs reached 100%, and with soft "
-        f"routing, a router that reads the tokens, an MLP executor or a learned nesting counter, accuracy stayed "
-        f"between {pct(min(m_ssoft[0], m_visc[0], m_mlp[0], m_learn[0]))} and "
-        f"{pct(max(m_ssoft[0], m_visc[0], m_mlp[0], m_learn[0]))}%. A preregistered replication "
+        f"routing, a router that reads the tokens or an MLP executor, accuracy stayed between "
+        f"{pct(min(m_ssoft[0], m_visc[0], m_mlp[0]))} and {pct(max(m_ssoft[0], m_visc[0], m_mlp[0]))}%. The nesting "
+        f"level itself can be learned: in {m_lroot[1]} of {m_lroot[2]} runs with a learned counter, read under a "
+        "prior that takes the counter's sign from the expression, the model was again exact at depths 12 and 16. "
+        "A preregistered replication "
         f"on {nE7} new seeds confirmed this, and a preregistered test on deeper expressions located what remained. "
         "With its operator tables as trained, the model put a falling share of its probability on the correct "
         f"answer ({rng(s_p[16], f2)} at depth 16, {rng(s_p[64], f2)} at depth 64, {rng(s_p[256], f2)} at depth "
@@ -335,8 +367,12 @@ def main():
          f"routing exactly makes it exact in {m_thr[1]} of {m_thr[2]} runs without the prior and in "
          f"{m_sthr[1]} of {m_sthr[2]} with it: the prior settles relations that training at depths 1 to 4 never "
          f"shows. The other pieces matter too. A router that can read the tokens scores {pct(m_visc[0])}% with the "
-         f"same executor, the MLP executor scores {pct(m_mlp[0])}% with the same router, and a nesting level "
-         f"learned with the subexpression loss reaches at most {pct(m_learn[0])}%. The circuit executor itself "
+         f"same executor, and the MLP executor scores {pct(m_mlp[0])}% with the same router. A nesting level learned "
+         f"instead of given scores {pct(m_lthr[0])}% with exact routing and no prior, but one of its runs had learned "
+         "to count brackets with the opposite sign; read under the root-oriented prior, which takes the sign from the "
+         f"expression, {m_lroot[1]} of {m_lroot[2]} runs {'answers' if m_lroot[1] == 1 else 'answer'} every Test E expression ("
+         + "; ".join(f"`{r}` at the far depths 16, 24 and 32: {', '.join(pct(x) for x in v)}%" for r, v in far_learned.items())
+         + f", `{E5.relative_to(ROOT).as_posix()}/runs/*/far_root_thr.json`). The circuit executor itself "
          f"loses accuracy through its soft tables: given the true parse, it scores {pct(m_or_soft[0])}% with its "
          f"tables as trained and {pct(m_or_hard[0])}% with the same tables made exact (one run). E6 repeats the "
          "exact result with training on depths 1 to 2 and 1 to 3 (`docs/FINDINGS.md`, section 3.2).", "",
@@ -377,12 +413,18 @@ def main():
          "Trained on depths 1 to 4, the replication runs with routing and tables made exact answer every "
          "expression up to depth 256, and their routing and tables equal the parse rule and arithmetic modulo 7 "
          "entry by entry (under the shallow prior). The router's form explains why. It reads only token types and "
-         "the clamped difference in nesting level between tokens, so it can meet only a fixed set of relations. In "
-         f"one pilot run (E2), training at depths 1 to 4 met {un['train']} of them; expressions at depth 8 met "
-         f"{un['rel8']}, of which {un['unseen8']} never occur in training, and depths 12 and 32 added "
-         f"{un['new']['12']} and {un['new']['32']} unseen ones beyond those. Under the shallow prior the learned table rejects "
-         f"{un['unseen8'] - un['shallow']} of the {un['unseen8']} unseen relations, as the parse rule does; without "
-         f"the prior it wrongly accepts {un['no_prior']} ({src(un['path'])[8:-1]}). Past that depth, evaluating a "
+         "the clamped difference in nesting level between tokens, so it can meet only a fixed set of relations. "
+         + (f"Across the {u5['n']} structure-only runs of E5 with the given counter, training at depths 1 to 4 met "
+            f"{rng(u5['train'], str)} of them; expressions at depth 8 met {rng(u5['rel8'], str)}, of which "
+            f"{rng(u5['unseen8'], str)} never occur in training, and depths 12 and 32 added "
+            f"{'none' if max(u5['new']) == 0 else 'at most ' + str(max(u5['new']))} beyond those. In the {u5['n_main']} runs of the main configuration, the learned table wrongly accepts "
+            f"{rng(u5['shallow'], str)} of these unseen relations under the shallow prior, which the parse rule rejects, "
+            f"and {rng(u5['no_prior'], str)} without it "
+            f"(`{E5.relative_to(ROOT).as_posix()}/runs/sopc*/unseen_relations.json`). " if u5 else
+            f"In one pilot run (E2), training at depths 1 to 4 met {un['train']} of them; expressions at depth 8 met "
+            f"{un['rel8']}, of which {un['unseen8']} never occur in training, and depths 12 and 32 added "
+            f"{un['new']['12']} and {un['new']['32']} unseen ones beyond those. ")
+         + "Past that depth, evaluating a "
          "deeper expression is the same finite rule applied more times. As trained, with "
          "soft routing and soft tables, the same models are near chance at depths 12 and 16. The generalization "
          "is real, but it belongs to the exact reading of the model, not to the model as trained.", "",
@@ -391,11 +433,11 @@ def main():
          "cost accuracy (P4). In its strictest form, a router that reads nothing but token types and relative "
          "nesting, it is part of the configuration that extrapolates exactly, and a router that can read the "
          "tokens stays near chance with the same executor (Table 3). But the configuration that works also "
-         "supplies the nesting level, a prior that settles relations training never shows, a table executor, and "
-         "exact routing and tables after training. Those are the ingredients of the built-in solutions the "
+         "supplies the nesting level (one learned-counter run shows it can be learned instead), a prior that "
+         "settles relations training never shows, a table executor, and exact routing and tables after training. Those are the ingredients of the built-in solutions the "
          "proposal set out to approach with learned routing, so the exploratory result sits on the built-in side "
          "of the gap the proposal described. It explains why the learned version fell short; it does not close "
-         "the gap.", "",
+         "the gap, though the learned-counter run moves one piece back to the learned side.", "",
          "### 4.3 Why soft learned steps fail far out", "",
          f"Each soft table cell puts most of its weight on the correct value (at least {rng(cell_min, f2)} in every "
          "run), yet over hundreds of operators the missing weight compounds: the probability of the correct final "
@@ -446,11 +488,14 @@ def main():
          "- The deeper test measures soft tables with exact routing; the role of soft routing by depth is "
          "inferred.",
          "- Two deep evaluations in E7 were restarted once after a memory failure, as the preregistration allows.",
+         "- The root-oriented reading of the learned-counter runs was planned after the E2 pilot that suggested it "
+         "and before these runs were read with it, but it remains exploratory, and two runs are few.",
          "", "## 6. What the proposal's aim still needs", "",
-         "- Learn the nesting level instead of receiving it. In E5, a learned counter trained with the "
-         f"subexpression loss stays near chance under every reading (at most {pct(m_learn[0])}%). One E2 pilot "
-         "without that loss found the bracket depth itself (with the opposite sign) and, with routing read "
-         f"exactly, scored {pct(c_thr['dev_d8'])}, {pct(c_thr['dev_d12'])}, {pct(c_thr['far_d16'])}, "
+         f"- Learn the nesting level reliably. In E5, {m_lroot[1]} of the {m_lroot[2]} learned-counter runs (trained "
+         "with the subexpression loss) learned to count brackets, with the opposite sign, and became exact under the "
+         "root-oriented reading; the other learned a wrong program. One E2 pilot without that loss also found the "
+         "bracket depth itself (with the opposite sign) and, with routing read exactly, scored "
+         f"{pct(c_thr['dev_d8'])}, {pct(c_thr['dev_d12'])}, {pct(c_thr['far_d16'])}, "
          f"{pct(c_thr['far_d24'])} and {pct(c_thr['far_d32'])}% at depths 8, 12, 16, 24 and 32, against "
          f"{pct(c_base12)}% at depth 12 as trained; it is one seed and has not been replicated "
          "(`shared/eddy/E2_cloud_pilots/dev_checks.csv`, run `sop_circ_init-2_learned_noaux_s0`).",
@@ -462,13 +507,14 @@ def main():
          "accuracy test to depth 30 or 64 cannot tell an exact program from one that is slowly failing.",
          "", "## 7. Conclusion", "",
          "Routing that cannot read operand values did not, by itself, make the learned two-stage model "
-         "extrapolate. Once the nesting level is supplied and the learned rules are read exactly, the same kind of "
-         "model is exact far beyond its training depth, and a preregistered replication confirms it "
+         "extrapolate. Once the nesting level is available (supplied, or in one of two runs learned) and the "
+         "learned rules are read exactly, the same kind of model is exact far beyond its training depth, and a "
+         "preregistered replication confirms it "
          + ("in every run. " if all_supported else "in most runs. ")
          + "The deeper test shows why the learned version falls short: soft steps accumulate error that accuracy "
          "hides until answers flip. The project's contribution is this diagnosis, tested in advance and replicated, "
-         "of why learned routing fails; getting a model to find the structure and become exact on its own remains "
-         "open.", "",
+         "of why learned routing fails; getting a model to find the structure reliably and become exact on its own "
+         "remains open.", "",
          "## References", "",
          "- Guilhot, Q., Blayney, H., and Dong, X. (2026). Depth Is Not Enough: Compositional Generalization in "
          "Looped Transformers. https://doi.org/10.48550/arXiv.2612.12889",

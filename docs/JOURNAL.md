@@ -6,6 +6,24 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
 
 ---
 
+### 2026-12-21, 06:40 ET: Morning check: a learned counter that works, unseen relations for E5, E5 depth figure (Eddy; Claude did the work)
+
+- The check planned on 20 December (scheduled for 06:30): E5 (21 runs) and E6 (6 runs) were complete
+  and analysed; nothing to restart.
+- Learned-counter runs read under the root-oriented prior with threshold programs, as planned the
+  evening before: `sopc_learned_i2_j0_s0`, whose counter counts brackets with the opposite sign,
+  answers every expression of every test split, Test E included, and is exact or nearly so at the far
+  depths; `sopc_learned_i2_j0_s1` learned a wrong program and stays near chance. So the nesting level
+  can be learned rather than given, in one of two runs (`docs/CLAIMS.md` X6, rewritten). Exploratory.
+- `scripts/unseen_relations.py` on the 14 structure-only runs with the given counter: training at
+  depths 1 to 4 meets 78 relations, depth 8 meets 99 (21 never seen in training), and depths 12 and 32
+  add none (`docs/FINDINGS.md` 3.5).
+- E5's analysis was rebuilt to include the new reading. Means and per-seed values are unchanged; the
+  bootstrap shares its draws across rows, so other rows' intervals moved by less than 1 point.
+- New figure: `shared/eddy/E5_exploratory_grid/figures/fig_explore_depth.png` (`scripts/fig_explore.py`;
+  the nesting-mask line, identical to the main line, is left out). `docs/ANALYSIS.md` regenerated with
+  the learned-counter result.
+
 ### 2026-12-21, 03:34 ET: Paper-style analysis and interpretation for the supplement (Eddy; Claude did the work)
 
 - Eddy, 03:24: "push it to the repo with a research paper style scientific analysis and interpretation".

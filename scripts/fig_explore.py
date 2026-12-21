@@ -7,7 +7,9 @@
 Depths 1 to 4 come from Test A, 5 to 8 from Test D (up to 24 operators), 12 and 16 from
 Test E, and 24 and 32 from the far splits (scripts/eval_far.py, exploratory, 100
 expressions each per run). Each line is the mean over seeds at the budget chosen on
-validation depth 5 (2T for the far splits); whiskers span the seeds' lowest and highest.
+validation depth 5 (2T for the far splits); whiskers span the seeds' lowest and highest. The
+nesting-mask reading of sopc_i2_j0 (mask_thr) is 100% at every depth, the same as the main line,
+so it is left out rather than drawn underneath it.
 """
 from __future__ import annotations
 
@@ -20,7 +22,6 @@ import pandas as pd
 # (arm, variant) -> label, in legend order; the first is the configuration the text is about
 CONFIGS = [
     (("sopc_i2_j0", "shallow_thr"), "structure-only program, circuit executor, shallow prior, threshold"),
-    (("sopc_i2_j0", "mask_thr"), "same, nesting mask instead of the prior"),
     (("sopc_i2_j0", "thr"), "same, no prior"),
     (("sopc_i2_j0", "shallow_soft"), "same prior, soft programs"),
     (("sop_mlp_i2_j0", "shallow_soft"), "MLP executor, shallow prior"),

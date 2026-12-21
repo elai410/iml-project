@@ -66,10 +66,15 @@ exploratory, seeds.
 **X5. Argmax programs are less robust far out than threshold programs.** Evidence: 3.1 (variant `arg`
 of `sopc_deeper_j0` and `sopc_shallow_i2_j0`). Status: exploratory, seeds.
 
-**X6. A learned counter trained with the subexpression loss does not work in this configuration.**
-`sopc_learned_i2_j0` stays far below the bracket-count runs on the out-of-range splits under every
-variant. Evidence: 3.1. Status:
-exploratory, seeds.
+**X6. A learned counter trained with the subexpression loss works in one of two runs, and only under
+the root-oriented prior.** In `sopc_learned_i2_j0_s0` the learned counter counts brackets with the
+opposite sign. Read with threshold programs under the root-oriented prior, which takes the counter's
+sign from the CLS row, it answers every expression of every test split, Test E included, and its
+program differs from the parse rule in only a few entries; the shallow prior and the mask assume the
+given sign and break it. `sopc_learned_i2_j0_s1` learns a program that differs from the parse rule in
+many entries, even under the root-oriented prior, and stays near chance out of range. Evidence: 3.1,
+3.4. Status: exploratory, two seeds; the root-prior reading was planned on the evening of 20
+December, after pilot P-4 and before these runs were read with it.
 
 ## Exploratory pilots (E2: one seed, dev and far splits)
 

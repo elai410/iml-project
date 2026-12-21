@@ -22,7 +22,7 @@ starts at -2, so a relation never met in training stays a non-match.
 | `sopc_i2_j3` | `sopc_i2` with step jitter 3, as in E1 | 2 | thr, shallow_soft, shallow_thr, mask_thr |
 | `sopc_shallow_i2_j0` | `sopc_i2` with the shallow shape prior built into training | 2 | thr, arg |
 | `sopc_deeper_j0` | `sopc` with the nesting mask built into training | 2 | thr, arg |
-| `sopc_learned_i2_j0` | `sopc_i2` with the learned nesting counter | 2 | thr, shallow_soft, shallow_thr, mask_thr |
+| `sopc_learned_i2_j0` | `sopc_i2` with the learned nesting counter | 2 | thr, shallow_soft, shallow_thr, mask_thr; root_thr added 21 December |
 | `sopc_noaux_i2_j0` | `sopc_i2` without the subexpression loss | 2 | thr, shallow_soft, shallow_thr, mask_thr |
 | `visc_j0` | the content compiler (VIS, depth-relative bias) with the circuit executor | 2 | none |
 | `sop_mlp_i2_j0` | `sopc_i2` with the MLP executor instead of the circuit | 2 | shallow_soft, mask_soft, shallow_arg |
@@ -38,6 +38,7 @@ A variant changes the trained model at test time only, with no retraining (`scri
 | `shallow_soft`, `shallow_thr` | the shallow shape prior applied to the learned table, then soft or threshold programs |
 | `mask_thr`, `mask_soft` | the nesting mask applied, then threshold or soft programs |
 | `shallow_arg` | the shallow prior, then argmax programs |
+| `root_thr` | the root-oriented prior (it takes the counter's sign from the CLS row, so it fits a counter of either sign), then threshold programs |
 
 ## Files beyond a standard run folder
 
@@ -49,6 +50,8 @@ A variant changes the trained model at test time only, with no retraining (`scri
 | `runs/oraclec_j0_s0/summary_hardtables.json`, `per_item_hardtables.csv.gz`, `far_hardtables.json` | ORACLE's operator tables hardened at test time (each cell one-hot on its own largest entry), no retraining; `tables_before` records how sharp the tables were |
 | `runs/<run>/far_<variant>.json` | answers at depths 16, 24 and 32 for the discrete variants (`scripts/eval_far.py`) |
 | `runs/<run>/rule_check[_shallow].json` | the program read as a rule, without and with the shallow prior (`scripts/read_rule.py`, rerun with the head-order check on 20 December) |
+| `runs/sopc_learned_i2_j0_s*/summary_root_thr.json`, `per_item_root_thr.csv.gz`, `far_root_thr.json`, `rule_check_root.json` | the learned-counter runs read under the root-oriented prior with threshold programs (21 December, morning; planned the evening before, after pilot P-4 in `docs/CLAIMS.md`, and before these runs were read this way); `analysis/` was rebuilt to include them: every mean and every seed's value is unchanged, but the seeded bootstrap shares its draws across rows, so other rows' intervals moved by less than 1 point |
+| `runs/sopc*/unseen_relations.json` | for each structure-only run with the given counter, the relations the correct program meets only out of range, and whether the run's table wrongly matches them (`scripts/unseen_relations.py`, 21 December) |
 
 ## Reproduce
 

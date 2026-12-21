@@ -44,6 +44,7 @@
 | `shared/eddy/E1_preregistered_grid/figures/fig_depth.png` | E1 answer accuracy against nesting depth, per arm | `scripts/figures.py` |
 | `shared/eddy/E1_preregistered_grid/figures/fig_contrasts.png` | E1 contrasts with intervals and verdicts | `scripts/figures.py` |
 | `shared/eddy/E1_preregistered_grid/figures/fig_mechanism.png` | E1 per-operator accuracy by subtree height at depths 12 and 16, and the executor step sweep | `scripts/figures.py` |
+| `shared/eddy/E5_exploratory_grid/figures/fig_explore_depth.png` | E5 answer accuracy against nesting depth for six exploratory configurations, mean over seeds with the seeds' range (exploratory: for the supplement only if Eddy includes the exploration) | `scripts/fig_explore.py` |
 | not drawn yet | exploratory configurations, accuracy against depth up to 32 | `scripts/fig_explore.py` |
 
 These figures were made by code an AI wrote. Whether such figures may appear in the main text, or
