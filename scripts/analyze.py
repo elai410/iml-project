@@ -20,7 +20,7 @@ Writes in --out:
   by_depth.csv   accuracy per arm, seed, split and depth at the chosen budget
   by_height.csv  per-operator accuracy per arm, seed, split and subexpression height
   contrasts.csv  the preregistered contrasts with differences, intervals and p-values
-  numbers.json   every number the write-up quotes, under a fixed key
+  numbers.json   every number a report may quote, under a fixed key
   analysis.md    the main tables, readable
 """
 from __future__ import annotations

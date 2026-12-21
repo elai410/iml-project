@@ -3,7 +3,7 @@
 Helen's space, organized however she likes. `_template/` holds a `set.json` and an `EXPERIMENT.md`
 in the form Eddy's sets use, so the index scripts and the agents on both sides can read a new set
 without help. Describing exactly what was run, and how it differs from Eddy's protocol, is what lets
-the paper compare the two designs accurately.
+anyone compare the two designs accurately.
 
 ## Putting predictions into the same analysis as Eddy's runs
 

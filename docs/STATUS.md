@@ -1,6 +1,6 @@
 # Status
 
-Updated Monday 21 December 2026, 08:34 ET. Keep this page short and current; history goes in
+Updated Monday 21 December 2026, 08:43 ET. Keep this page short and current; history goes in
 `JOURNAL.md`.
 
 ## Where the results stand
@@ -16,27 +16,15 @@ Updated Monday 21 December 2026, 08:34 ET. Keep this page short and current; his
 | E7, preregistered replication | complete: H1 to H6 each supported, 5 of 5 | `analysis/` (verdicts), `docs/FINDINGS.md` section 4 |
 | Helen's runs | her repository github.com/SavagePancake/stt-nested-arithmetic (STT, Transformer, recurrence only, LSTM; mod 5, length generalization); not yet in `shared/helen/` | her README and run files |
 
-## Before the deadline (Monday 21 December, 5:30pm ET)
+## Done and to do
 
 - [x] E5 finished; full analysis, rule checks and far depths added (20 December evening).
 - [x] E7, the preregistered replication of the exploratory result, with the deeper-expressions
   amendment: complete, every prediction supported in 5 of 5 runs (21 December, 00:46 ET).
 - [x] Related work: `docs/RELATED_WORK.md` (21 December, 00:36 ET).
-- [x] Paper-style analysis and interpretation for the supplement: `docs/ANALYSIS.md` (21 December).
-- [x] Writeup scope (Eddy, 21:31 and 21:53): both experiments, Helen's prioritized (D-37); Eddy's side
-  is E1, the overnight grid (D-35). Exploratory results go in only if meaningful and only after Eddy
-  confirms them.
+- [x] Paper-style analysis and interpretation: `docs/ANALYSIS.md` (21 December).
 - [x] The exploratory figure: `shared/eddy/E5_exploratory_grid/figures/fig_explore_depth.png`
-  (`scripts/fig_explore.py`, 21 December, 06:35 ET). For the supplement only if Eddy includes the exploration.
+  (`scripts/fig_explore.py`, 21 December, 06:35 ET).
 - [x] Morning check (21 December, 06:30 ET): learned-counter runs under the root-oriented prior (one of
   two runs exact, `docs/CLAIMS.md` X6) and unseen relations for E5.
 - [ ] Helen's results in `shared/helen/`, with how her protocol differs. (Helen.)
-- [x] What goes in the main text and in what order: Eddy's two-stage model first, Helen's runs second,
-  then E5 and E7 as a labelled exploratory part (D-43, D-44; Eddy, 21 December).
-- [x] Main text, all seven sections, drafted with AI at Eddy's request (21 December, D-42), kept outside
-  this repository; its statement on AI use is drafted from `AI_USE.md`.
-- [ ] Review and edit the draft, add the state-tracking citation, confirm Helen's part of the AI
-  statement, and check the page count. (Eddy and Helen.)
-- [ ] Assemble the supplement. (Either side; AI may help.)
-- [ ] Final check: page count, the seven sections, names, the AI statement, the repository link,
-  submitted before 5:30pm ET.

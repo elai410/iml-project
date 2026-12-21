@@ -8,11 +8,11 @@ comparison is how the compiler routes: by token offsets, by an absolute nesting 
 by the difference in nesting level between tokens (depth-relative attention).
 
 Two researchers share this repository: Eddy Lai and Helen. Results live in `shared/` (one folder per
-result set, each with a write-up), documents for the paper in `docs/`, and notes for AI agents in
+result set, each with an `EXPERIMENT.md`), documents in `docs/`, and notes for AI agents in
 `CLAUDE.md`. Start with `docs/STATUS.md`.
 
-Status, 20 December 2026: the preregistered grid (E1) is complete and analysed. The exploratory sets
-E2 to E6 are labelled as exploratory; E5 is still running.
+Status, 21 December 2026: the preregistered grid (E1) and its preregistered follow-up (E7) are complete
+and analysed; the exploratory sets E2 to E6 are complete and labelled as exploratory.
 
 | Read | For |
 | --- | --- |
@@ -46,7 +46,7 @@ python -m pytest -q                 # no GPU and no data needed
 | `scripts/score_predictions.py` | Turns another model's predictions into a run folder that `analyze.py` reads. |
 | `scripts/diagnostics.py` | Exploratory, per run: where each two-stage map points against the true parse (`diag_program.csv.gz`) and accuracy against executor steps from 0.75T to 4T (`diag_sweep.csv`). |
 | `scripts/routing_repair.py` | Exploratory, per two-stage run: the run's own executor given the true parse in its own head order, at its budget and at 4T (`diag_repair.csv`). |
-| `scripts/figures.py` | The write-up's figures from the analysis outputs and the diagnostics. |
+| `scripts/figures.py` | E1's figures from the analysis outputs and the diagnostics. |
 | `scripts/make_explore_grid.py`, `scripts/train_then_eval.py` | Exploratory grids: arm definitions, and training followed by test-time variants. |
 | `scripts/evaluate.py` | A trained run under a test-time variant: nesting mask, shape prior, threshold or argmax programs. |
 | `scripts/analyze_explore.py` | Analysis of an exploratory grid, every run under every variant. |
@@ -56,6 +56,15 @@ python -m pytest -q                 # no GPU and no data needed
 | `configs/contrasts.json` | The contrasts that `PREREGISTRATION.md` fixes. |
 | `scripts/dataset_stats.py` | How much of a deep expression can change its answer, under mod 10, mod 7, and the no-absorption sampler. |
 | `tests/` | Known-answer and invariance tests for the data and every model configuration. |
+
+## Figures
+
+| Figure | Shows | Made by |
+| --- | --- | --- |
+| `shared/eddy/E1_preregistered_grid/figures/fig_depth.png` | E1 answer accuracy against nesting depth, per arm | `scripts/figures.py` |
+| `shared/eddy/E1_preregistered_grid/figures/fig_contrasts.png` | E1 contrasts with intervals and verdicts | `scripts/figures.py` |
+| `shared/eddy/E1_preregistered_grid/figures/fig_mechanism.png` | E1 per-operator accuracy by subtree height at depths 12 and 16, and the executor step sweep | `scripts/figures.py` |
+| `shared/eddy/E5_exploratory_grid/figures/fig_explore_depth.png` | E5 answer accuracy against nesting depth for six exploratory configurations, mean over seeds with the seeds' range | `scripts/fig_explore.py` |
 
 ## The arms
 

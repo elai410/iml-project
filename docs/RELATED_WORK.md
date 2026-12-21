@@ -2,8 +2,8 @@
 
 Written on 21 December 2026 to place the project's results in the literature. Every DOI below was
 checked. A paper marked "(not read in full)" is cited from its abstract or from another paper's
-description of it: check it before relying on any detail. Section 7 says what this means for the
-writeup.
+description of it: check it before relying on any detail. Section 7 says how this bears on describing
+the results.
 
 ## 1. Length versus depth
 
@@ -110,7 +110,7 @@ task and by 24.7 on the +, - and x task. In her runs, whole-value accuracy at le
 model a great deal, but without discrete steps it still degrades as expressions grow. Whether the
 mechanism of section 4 explains her models' errors has not been tested.
 
-## 7. What this means for the writeup
+## 7. How to describe the results
 
 - The phenomenon needs no new name. Plain descriptions, such as error or uncertainty accumulating
   over soft steps, or signal decay with depth, match the literature's own terms; cite section 4.

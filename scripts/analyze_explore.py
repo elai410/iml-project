@@ -17,7 +17,7 @@ Writes in --out:
   runs.csv        one row per run, variant and split: chosen budget, accuracy, n
   by_depth.csv    accuracy per run, variant, split and depth at the chosen budget
   arms.csv        one row per arm, variant and split: mean over seeds, 95% interval, seeds
-  numbers.json    every number a write-up may quote, under a fixed key
+  numbers.json    every number a report may quote, under a fixed key
   analysis.md     the main table, readable
 """
 from __future__ import annotations

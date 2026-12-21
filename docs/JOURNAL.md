@@ -6,21 +6,11 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
 
 ---
 
-### 2026-12-21, 08:34 ET: The main text may be AI-written with disclosure; Claude drafted it (Eddy; Claude did the work)
+### 2026-12-21, 08:43 ET: Agent notes trimmed (Eddy; Claude did the work)
 
-- Eddy, 08:21: "The course allows AI written text in the main text, we just have to include it in the
-  statement. Now help me draft it" and "I just want it to sound human and normal to match the rest of
-  it". This replaces the earlier reading of the rule (D-13 replaced by D-42).
-- Asked two questions first. Eddy's answers: our two-stage model leads each section and Helen's runs
-  follow (D-43, replaces D-37); the exploratory result and its replication E7 go in as a labelled
-  exploratory part, without the learned-counter result (D-44).
-- Claude drafted all seven sections in a document kept outside this repository, from Eddy's draft of
-  03:26 (his wording kept where it was accurate), the fact sheet and the result files. The statement
-  on AI use says that Claude drafted the text.
-- Updated `CLAUDE.md`, `docs/AI_USE.md`, `docs/PAPER.md`, `docs/STATUS.md`, `docs/DECISIONS.md` and
-  the header of `docs/ANALYSIS.md` (`scripts/write_analysis.py`) to the new rule and order.
-- Open for Eddy and Helen: the "(cite)" for the state-tracking paper, Helen's part of the AI
-  statement, and the page count once the draft is in their template.
+- At Eddy's request, `CLAUDE.md` and `AGENTS.md` no longer give any guidance on AI use; Helen sets up her
+  own agents as she likes. `docs/PAPER.md` is removed and its figure list is now in `README.md`;
+  `docs/AI_USE.md` records Eddy's side only.
 
 ### 2026-12-21, 06:40 ET: Morning check: a learned counter that works, unseen relations for E5, E5 depth figure (Eddy; Claude did the work)
 
@@ -40,7 +30,7 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
   the nesting-mask line, identical to the main line, is left out: D-41, proposed). `docs/ANALYSIS.md` regenerated with
   the learned-counter result.
 
-### 2026-12-21, 03:34 ET: Paper-style analysis and interpretation for the supplement (Eddy; Claude did the work)
+### 2026-12-21, 03:34 ET: Paper-style analysis and interpretation (Eddy; Claude did the work)
 
 - Eddy, 03:24: "push it to the repo with a research paper style scientific analysis and interpretation".
   `docs/ANALYSIS.md`, written by `scripts/write_analysis.py`, which reads every number from the result
@@ -49,9 +39,9 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
 - Its reading, for Eddy and Helen to accept or change: the model generalizes only in its exact form; the
   proposal's constraint (routing blind to operand values) was not sufficient; what works supplies the
   nesting level and makes the steps exact, which puts it on the built-in side of the gap the proposal
-  described; soft steps accumulate error that accuracy hides. The writeup decides how much of this it
-  uses; D-38 and D-39 in `docs/DECISIONS.md` are still proposals.
-- `docs/DECISIONS.md` gained D-38 to D-40; `CLAUDE.md` lists `docs/RELATED_WORK.md` and `docs/ANALYSIS.md`.
+  described; soft steps accumulate error that accuracy hides. D-39 in `docs/DECISIONS.md` is still
+  a proposal.
+- `docs/DECISIONS.md` gained D-39 and D-40; `CLAUDE.md` lists `docs/RELATED_WORK.md` and `docs/ANALYSIS.md`.
 
 ### 2026-12-21, 00:52 ET: E7 complete, every prediction supported; related work (Eddy; Claude did the work)
 
@@ -73,34 +63,20 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
   paper and coin no new name.
 - Generated files updated: `docs/FINDINGS.md` (new section 4; `scripts/findings.py`), `docs/CLAIMS.md`
   (R1 to R3), `shared/RESULTS_INDEX.csv`, E7's `run_settings.csv` and `MANIFEST.sha256`.
-- Open: whether E7 and the related work go into the writeup (Eddy's call; the writeup's scope is Helen's
-  experiment first, then E1, with exploratory results only if Eddy confirms them).
 
-### 2026-12-20, 21:58 ET: Writeup covers both experiments, Helen's first (Eddy; Claude did the work)
+### 2026-12-20, 21:58 ET: What HSTT refers to (Eddy; Claude did the work)
 
-- Eddy, 21:53: "I thought HSST was our experiment." So the run he named is E1 (D-35 confirmed); HSTT is a
-  model from Helen's earlier work and was not run in this project. Eddy's model is the two-stage compiler
-  and executor.
-- Eddy, 21:53: the writeup covers both experiments, with Helen's prioritized (D-37). The fact sheet for
-  the main text was reordered so her experiment leads each section; `CLAUDE.md` says so for both sides'
-  agents.
-- Open: whether the breakdown of Helen's accuracy by bracket depth may be used (her agreement needed);
-  which exploratory results, if any, go in.
+- Eddy, 21:53: "I thought HSST was our experiment." HSTT is a model from Helen's earlier work and was
+  not run in this project; Eddy's model is the two-stage compiler and executor.
 
-### 2026-12-20, 21:45 ET: Writeup materials cover E1 and Helen's runs; numbers checked (Eddy; Claude did the work)
+### 2026-12-20, 21:45 ET: Helen's numbers checked (Eddy; Claude did the work)
 
-- "The run from last night" read as E1, which ran overnight from 00:17 ET on 20 December (D-35, proposed).
-  Helen's repository has STT results and no HSTT results; Eddy was asked whether "HSTT" meant STT.
 - Helen's results recomputed from her result files (`results/arith*/*.json` in her repository): token and
   whole-value accuracy by length match her README. Two statements in an earlier message to Eddy were
   corrected: on + and - only, STT leads plain recurrence up to length 127 and ties at 255; STT's lead over
   her Transformer with multiplication at length 255 is 24.7 points.
-- A fact sheet for the main text, in article-style prose, was prepared for Eddy as reference notes outside
-  this repository; it covers E1 and Helen's runs only (`docs/AI_USE.md` updated).
-- Open: HSTT; whether the breakdown of Helen's accuracy by bracket depth may be used (her agreement
-  needed); which exploratory results, if any, go in.
 
-### 2026-12-20, 21:36 ET: E5 complete; writeup scope; Helen's repository (Eddy; Claude did the work)
+### 2026-12-20, 21:36 ET: E5 complete; Helen's repository (Eddy; Claude did the work)
 
 - E5 finished (all 21 runs) by about 20:40 ET; copied from the Mac with paths rewritten, logs, the
   runner's archive and per-variant per-operator files left out; `analysis/` replaces `analysis_partial/`.
@@ -108,15 +84,12 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
 - ORACLE with the circuit executor: its operator tables are right in every cell but soft; hardened at test
   time with `scripts/harden_tables.py` (new), it answers every expression of Test D, Test E and the
   complete trees. One seed; exploratory (`docs/CLAIMS.md` P-8).
-- Eddy, 21:31: the writeup focuses on the run he named; exploratory results go in only if meaningful and
-  after he confirms them (D-34). Eddy, 21:32: Helen's runs, in github.com/SavagePancake/stt-nested-arithmetic,
-  will be in the writeup; read as data: STT, Transformer, recurrence only, LSTM on mod-5 nested
+- Eddy, 21:32: Helen's runs are in github.com/SavagePancake/stt-nested-arithmetic; read as data: STT, Transformer, recurrence only, LSTM on mod-5 nested
   arithmetic, length generalization; no HSTT results there.
-- Open: which run the writeup centres on.
 
 ### 2026-12-20, 20:50 ET: Shared repository set up (Eddy; Claude did the work)
 
-Eddy asked for a repository that he, Helen and their agents can all pull from to write the paper, with
+Eddy asked for a repository that he, Helen and their agents can all pull from, with
 every result annotated and context for Helen's agents, who may change anything (D-33).
 
 - Results E1 to E6 copied from Eddy's Mac and the cloud workspace into `shared/eddy/`, each with

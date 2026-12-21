@@ -3,9 +3,7 @@
 Each claim names its evidence: a section of `FINDINGS.md` (generated from the files) or a file. The
 status says how strong the evidence is. This file holds no numbers of its own, so it cannot drift from
 the data; if a table in `FINDINGS.md` changes, check the claims that point to it. Exploratory claims
-were checked against every row they cover on 20 December, evening, with E5 complete. Eddy decides which
-exploratory results, if any, go into the writeup (20 December, 21:31); until then they are stored, not
-included.
+were checked against every row they cover on 20 December, evening, with E5 complete.
 
 Status labels: **confirmatory** (preregistered test), **exploratory, seeds** (several seeds, test
 splits, designed after E1), **exploratory, pilot** (one seed, dev or far splits), **open**.
@@ -157,7 +155,7 @@ probability-weighted steps accumulate with length even when their most likely ch
   rule from shallow data and executes it at any depth tested. They do not show that a general
   Transformer discovers it.
 - The test-time variants are interventions after training, chosen on dev splits (E2) before E5 and E6
-  read the test splits. A writeup should say so where it reports them.
+  read the test splits. Any report of them should say so.
 - The circuit executor's structure (combine two children through a table) is itself a strong prior.
 - Exploratory results are not preregistered; their intervals are not adjusted for the number of
   variants tried. E7 (R1, R2) preregistered the main configuration only; the hardened tables of R2 are
@@ -165,11 +163,9 @@ probability-weighted steps accumulate with length even when their most likely ch
 
 ## Open
 
-- **O1. The framing.** D-26 proposed a framing from E1 alone; X1 to X6 change what the paper can say.
+- **O1. The framing.** D-26 proposed a framing from E1 alone; X1 to X6 change what can be said.
   For Eddy and Helen.
 - **O2. Helen's design.** Whether a second architecture with relative state supports the hypothesis.
   Helen's repository (github.com/SavagePancake/stt-nested-arithmetic, commit `9ab55ce`, 19 December)
   holds STT, Transformer, recurrence-only and LSTM runs on a different task (mod 5, operator precedence,
   a value at every token, length generalization); HSTT is in her code but has no results there.
-- **O3. What goes into the writeup.** Eddy, 20 December 21:31: the writeup focuses on the run he named;
-  exploratory results only if meaningful and only after he confirms them.

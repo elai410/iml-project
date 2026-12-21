@@ -68,6 +68,6 @@ exact command and is the record to trust.
 
 - Exploratory throughout. The configurations and the variants were chosen on validation and dev
   numbers (E2, E3) before this grid read the test splits.
-- The variants that add a prior or a mask at test time are a design choice made after training. A
-  write-up should say so where it reports them.
+- The variants that add a prior or a mask at test time are a design choice made after training. Any
+  report of them should say so.
 - Results and their sources: `docs/FINDINGS.md` (generated).

@@ -1,4 +1,4 @@
-"""Draw the write-up's figures from the analysis outputs.
+"""Draw E1's figures from the analysis outputs.
 
   python scripts/figures.py --analysis results/confirmatory --runs runs/overnight --out figures
 
@@ -275,7 +275,7 @@ def draw_mechanism(by_height: pd.DataFrame, sweep: pd.DataFrame, arms=None, spli
     return fig
 
 
-# the arms and titles of the write-up's figures; the titles state this grid's result, so check them against new data
+# the arms and titles of the figures; the titles state this grid's result, so check them against new data
 MAIN_ARMS = ["oracle", "vis_rel_given", "loop_rel_given", "anchor_rel_given", "anchor_rel_learned", "anchor_abs",
              "anchor_none"]
 DEPTH_TITLES = ("Relative routing leads, until depth 12", "Per-operator accuracy falls more slowly")

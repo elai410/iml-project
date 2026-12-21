@@ -30,7 +30,6 @@ Every result set in `shared/`, what it was for, and how the sets differ. Each se
 6. 20 December, 23:55 ET: E7's preregistration is committed (`110e158`) and its five runs start on
    the Mac; at 00:00 ET on 21 December the deeper-expressions amendment is committed (`2e442cb`).
    E7 finishes by 00:46 ET, with two deep evaluations restarted once after running out of memory.
-7. 21 December, 5:30pm ET: writeup due.
 
 ## How Eddy's sets differ from each other
 
@@ -51,8 +50,8 @@ Everything else follows E1's protocol (`docs/CONTEXT.md`, section 5) unless a se
 
 The comparability rules below come from the protocol note Eddy sent before E1 ran ("Overnight
 protocol for a second design"). They are what make numbers from two designs sit in one table as like
-for like. A design that departs from one of them is still useful; the paper then says how it
-differs. Helen's column is hers to fill in, per result set.
+for like. A design that departs from one of them is still useful; a report of it then says how
+it differs. Helen's column is hers to fill in, per result set.
 
 | Aspect | Eddy (E1) | Helen |
 | --- | --- | --- |
