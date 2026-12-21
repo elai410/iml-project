@@ -18,10 +18,9 @@ Updated Sunday 20 December 2026, 21:36 ET. Keep this page short and current; his
 ## Before the deadline (Monday 21 December, 5:30pm ET)
 
 - [x] E5 finished; full analysis, rule checks and far depths added (20 December evening).
-- [ ] Writeup scope (Eddy, 21:31): the writeup focuses on the run Eddy named; exploratory results go in
-  only if meaningful and only after Eddy confirms them. The run is read as E1, the overnight grid (D-35,
-  to be confirmed); Helen's repository has STT results and no HSTT results, and what "HSTT" refers to is
-  being settled with Eddy. (Eddy.)
+- [x] Writeup scope (Eddy, 21:31 and 21:53): both experiments, Helen's prioritized (D-37); Eddy's side
+  is E1, the overnight grid (D-35). Exploratory results go in only if meaningful and only after Eddy
+  confirms them.
 - [ ] The exploratory figure (`scripts/fig_explore.py`). (Eddy's side.)
 - [ ] Helen's results in `shared/helen/`, with how her protocol differs. (Helen.)
 - [ ] Decide the framing (D-26 is a proposal from E1 alone) and what goes in the main text versus the

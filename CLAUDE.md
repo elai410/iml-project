@@ -9,15 +9,18 @@ not a set of restrictions.
 
 ## The project
 
-Can a model that learns its own program extrapolate from shallow to deep nesting? The task is fully
-parenthesized arithmetic modulo 7, trained on nesting depths 1 to 4 and tested on depths 5 to 16
-(and, in exploratory checks, up to 32). The shared hypothesis: a model extrapolates when the part
-that decides which value goes where depends only on relative nesting (the difference in nesting
-level between tokens), and fails when it depends on absolute depth or on token distance. Eddy tests
-this with two-stage models (a compiler writes attention maps, an attention-free executor follows
-them) and looped Transformers; Helen runs her own experiment, which differs from Eddy's in ways her
-result set describes (the protocol note offered designs from her earlier STT and HSTT work; the
-choice is hers). Details: `docs/CONTEXT.md`.
+Two experiments on nested arithmetic ask whether a way to track where a model is in the nesting lets
+it compute correctly beyond its training range. Helen's experiment, which the writeup puts first
+(github.com/SavagePancake/stt-nested-arithmetic), compares a Transformer with a running state (STT)
+with a plain Transformer, a recurrence-only model and an LSTM, trained on 31-token expressions modulo 5
+and tested up to 255 tokens. Eddy's experiment asks whether a model that learns its own program
+extrapolates from shallow to deep nesting: fully parenthesized arithmetic modulo 7, trained on nesting
+depths 1 to 4 and tested on depths 5 to 16 (and, in exploratory checks, up to 32). Its hypothesis: a
+model extrapolates when the part that decides which value goes where depends only on relative nesting
+(the difference in nesting level between tokens), and fails when it depends on absolute depth or on
+token distance. Eddy tests this with two-stage models (a compiler writes attention maps, an
+attention-free executor follows them) and looped Transformers. Details: Helen's README for her side,
+`docs/CONTEXT.md` for Eddy's.
 
 ## Where things are
 
@@ -43,6 +46,10 @@ choice is hers). Details: `docs/CONTEXT.md`.
   and Helen write it themselves. A supplement of any length is allowed, with no restriction on AI.
   Agents can prepare everything around the main text: facts, tables, figures, code, analysis, the
   supplement. `docs/PAPER.md` has the details.
+- **What the writeup covers.** Both experiments, with Helen's prioritized: her experiment leads each
+  section and Eddy's E1 follows (Eddy, 20 December 21:53). Eddy's exploratory sets E2 to E6 go in only
+  if he confirms them. Eddy's model is the two-stage compiler and executor; HSTT is a model from Helen's
+  earlier work and was not run in this project.
 - **Public repository.** Anyone can read it. Logs and absolute paths can reveal account names and
   folders, so Eddy's side leaves them out (training curves are in each run's `log.csv`).
 - **E1 is preregistered.** Its confirmatory verdicts come from the analysis fixed in

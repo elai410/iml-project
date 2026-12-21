@@ -6,6 +6,17 @@ files; an entry points to them. Eddy's fuller private journal is the source of t
 
 ---
 
+### 2026-12-20, 21:58 ET: Writeup covers both experiments, Helen's first (Eddy; Claude did the work)
+
+- Eddy, 21:53: "I thought HSST was our experiment." So the run he named is E1 (D-35 confirmed); HSTT is a
+  model from Helen's earlier work and was not run in this project. Eddy's model is the two-stage compiler
+  and executor.
+- Eddy, 21:53: the writeup covers both experiments, with Helen's prioritized (D-37). The fact sheet for
+  the main text was reordered so her experiment leads each section; `CLAUDE.md` says so for both sides'
+  agents.
+- Open: whether the breakdown of Helen's accuracy by bracket depth may be used (her agreement needed);
+  which exploratory results, if any, go in.
+
 ### 2026-12-20, 21:45 ET: Writeup materials cover E1 and Helen's runs; numbers checked (Eddy; Claude did the work)
 
 - "The run from last night" read as E1, which ran overnight from 00:17 ET on 20 December (D-35, proposed).

@@ -11,12 +11,12 @@
 
 ## What goes in
 
-- Eddy, 20 December 21:31: the writeup focuses on the run he named (read as E1, the preregistered grid
-  that ran overnight; D-35, to be confirmed); results from the exploratory round go in only if they are
-  meaningful and only after Eddy confirms each one. Everything else stays stored here, out of the
-  writeup.
-- Helen's runs will be in the writeup (Eddy, 21:32). Her repository:
+- Eddy, 20 December 21:53: the writeup covers both experiments, with Helen's prioritized: her
+  experiment leads each section and E1 follows (D-37). Her repository:
   github.com/SavagePancake/stt-nested-arithmetic.
+- Eddy's side is E1, the preregistered grid that ran overnight (D-35, confirmed 21:53). Results from the
+  exploratory round go in only if they are meaningful and only after Eddy confirms each one (21:31).
+  Everything else stays stored here, out of the writeup.
 
 ## Who writes what
 
